@@ -14,7 +14,7 @@ import type { LogoName } from './logo-paths'
 import { gauge, phones } from './project-models'
 import { bug, bus, camera, chemistry, gavel, hacker, masks, shelf, terminal } from './scan-models'
 import { textbooks } from './textbook-models'
-import { cipher, fingerprint, hook, key, shield, vault } from './security-models'
+import { cipher, fingerprint, hook, key, shield } from './security-models'
 
 const profile = (points: [number, number][]) => points.map(([x, y]) => new Vector2(x, y))
 
@@ -214,7 +214,7 @@ export function envelope(): Model {
 
 const BUILDERS = {
   bug, bus, camera, chemistry, cipher, database, distros, envelope, fingerprint, gauge, gavel, hacker, hook, key, languages, masks,
-  phones, pipeline, rack, radar, shelf, shield, soc, terminal, trophy, vault, textbooks,
+  phones, pipeline, rack, radar, shelf, shield, soc, terminal, trophy, textbooks,
 }
 export type ModelType = keyof typeof BUILDERS | `logo-${LogoName}`
 

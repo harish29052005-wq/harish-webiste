@@ -91,7 +91,7 @@ function Page({ data, lang }: { data: Portfolio; lang: string }) {
         <ModelAnchor type="distros" className="model-wide" />
         <Skills data={data} />
         <Projects data={data} />
-        <ModelRow types={['camera', 'vault', 'fingerprint']} />
+        <ModelRow types={['camera', 'fingerprint']} />
         <Experience data={data} />
         <Achievements data={data} />
         <ModelRow types={['hook', 'cipher', 'bug']} />

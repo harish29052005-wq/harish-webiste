@@ -2,7 +2,7 @@
   // Hosts the built site (dist) on Cloudflare. No server code, database or keys.
   // "name" must match the project name chosen in the Cloudflare dashboard.
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
-  "name": "portfolio",
+  "name": "harish-website",
   "compatibility_date": "2026-07-01",
   "assets": { "directory": "./dist" }
 }

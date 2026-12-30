@@ -17,7 +17,7 @@ npm run dev
 ## Host it on Cloudflare
 
 1. In the Cloudflare dashboard open **Workers & Pages**, choose **Create**, and connect this GitHub repository.
-2. Project name: `portfolio`. If you choose another name, change `name` in `wrangler.jsonc` to match.
+2. Project name: `harish-website`. If you choose another name, change `name` in `wrangler.jsonc` to match.
 3. Build command: `npm run build`
 4. Deploy command: `npx wrangler deploy`
 5. Leave the environment variables empty and deploy.
