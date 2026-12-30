@@ -1,0 +1,87 @@
+
+.experience__layout { display: grid; gap: 2rem; align-items: center; }
+.experience__image { max-width: 380px; }
+.experience__model { width: clamp(220px, 32vw, 440px); margin-block: clamp(-7rem, -8vw, -3rem) clamp(-3rem, -3vw, -1.5rem); justify-self: end; }
+
+.experience__list {
+  display: grid;
+  gap: 2rem;
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+  padding: 0;
+  list-style: none;
+  perspective: 1300px;
+}
+
+.job {
+  position: relative;
+  display: grid;
+  gap: 1.75rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(77, 141, 255, 0.14), transparent 60%),
+    linear-gradient(160deg, rgba(11, 24, 51, 0.9), rgba(2, 6, 15, 0.9));
+  transform-style: preserve-3d;
+  overflow: hidden;
+}
+
+/* A thin signal line running along the top edge of the panel. */
+.job::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--signal), var(--amber), transparent);
+}
+
+/* Company first, then when, then everything else. */
+.job__head { display: grid; gap: 0.6rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+.job__company { font-size: var(--step-4); }
+.job__company a { color: inherit; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.job__dates { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.4em; color: var(--amber); font: 600 var(--step-1) / 1.3 var(--display); letter-spacing: -0.02em; }
+.job__duration { margin-left: 0.6em; color: var(--text-soft); font: 500 var(--step--1) / 1.4 var(--mono); letter-spacing: 0; }
+.job__meta { display: grid; gap: 0.35rem; align-content: start; }
+.job__role { color: var(--text-strong); font: 600 var(--step-1) / 1.3 var(--sans); }
+.job__type, .job__location { font-size: var(--step--1); }
+.job__summary { max-width: 62ch; color: var(--text-strong); }
+
+.job__highlights {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  perspective: 800px;
+}
+
+.job__highlights li {
+  position: relative;
+  padding-left: 1.6rem;
+  max-width: 64ch;
+}
+
+.job__highlights li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1.5px solid var(--amber);
+  transform: rotate(45deg);
+}
+
+.job__document { margin-top: 1.75rem; }
+
+@media (min-width: 900px) {
+  .experience__layout { grid-template-columns: 1fr auto; }
+  .job { grid-template-columns: 15rem 1fr; gap: 2rem 3rem; }
+  .job__head { grid-column: 1 / -1; grid-template-columns: 1fr auto; align-items: baseline; }
+}
+
+@media (max-width: 899px) {
+  .experience__image { max-width: 280px; }
+  .experience__model { margin-block: -1rem; justify-self: center; }
+  .job__document { width: 100%; }
+}

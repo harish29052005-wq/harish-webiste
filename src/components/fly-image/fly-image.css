@@ -1,0 +1,17 @@
+.fly-image { perspective: 1100px; }
+
+.fly-image__tilt { transform-style: preserve-3d; will-change: transform; }
+
+.fly-image img {
+  width: 100%;
+  height: auto;
+  transform-style: preserve-3d;
+  /* Generated images sit on the site navy; the soft mask melts their edges into the page. */
+  mask-image: radial-gradient(ellipse 70% 72% at 50% 46%, #000 55%, transparent 100%);
+  animation: fly-image-float 7s ease-in-out infinite;
+}
+
+@keyframes fly-image-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -14px; }
+}

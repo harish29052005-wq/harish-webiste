@@ -1,0 +1,44 @@
+.wins__head { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; }
+.wins__model { flex: none; width: clamp(110px, 16vw, 220px); }
+
+.wins__group { margin-top: clamp(2.5rem, 6vw, 4.5rem); }
+.wins__title { font-size: var(--step-1); color: var(--text-soft); font-weight: 500; }
+
+.wins { margin: 1rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.win { perspective: 900px; }
+
+.win__row {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) 9rem 4rem;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  min-height: 6rem;
+  padding: 1.1rem 1rem;
+  border-bottom: 1px solid var(--line);
+  transform-origin: 50% 50% -40px;
+  transition: background 0.35s, translate 0.5s var(--ease-out);
+}
+
+/* `translate`, not `transform`, so hovering never fights the scroll animation. */
+.win__row:hover { background: linear-gradient(90deg, rgba(77, 141, 255, 0.16), transparent); translate: 14px 0; }
+.win__row--ranked:hover { background: linear-gradient(90deg, var(--amber-soft), transparent); }
+
+.win__mark { color: var(--signal); font: 700 1.25rem / 1.1 var(--display); letter-spacing: -0.03em; }
+.win__row--ranked .win__mark { color: var(--amber); }
+.win__mark svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+
+.win__name { margin: 0; color: var(--text-strong); font: 600 var(--step-1) / 1.25 var(--display); letter-spacing: -0.025em; }
+.win__issuer { margin-top: 0.3rem; }
+.win__link { display: inline-block; margin-top: 0.3rem; color: var(--signal); font-weight: 600; font-size: 0.9rem; }
+.win__kind { font-size: var(--step--1); }
+.win__year { color: var(--text-strong); font: 500 1rem / 1 var(--mono); text-align: right; }
+
+@media (max-width: 799px) {
+  .win__row { grid-template-columns: minmax(0, 1fr) auto; padding-inline: 0; }
+  .win__mark { font-size: 1.05rem; }
+  .win__mark svg { width: 26px; height: 26px; }
+  .win__year { grid-area: 1 / 2; }
+  .win__text { grid-column: 1 / -1; }
+  .win__name { font-size: 1.1rem; }
+  .win__kind { display: none; }
+}

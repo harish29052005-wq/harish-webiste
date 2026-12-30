@@ -1,0 +1,144 @@
+.scenes__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.5rem 1.5rem; }
+
+.scenes__repos {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  font: 600 0.8rem / 1 var(--mono);
+  color: var(--signal);
+  text-decoration: none;
+}
+
+.scenes__repos::after { content: ''; width: 0.5em; height: 0.5em; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+
+/* One project per scene, standing left and right in turn. */
+.scenes { margin: 0; padding: 0; list-style: none; perspective: 1500px; }
+
+.scene {
+  display: grid;
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 5rem);
+  padding-block: clamp(2.5rem, 7vw, 5rem);
+}
+
+/* The project's screen, with its model standing in front of the outer corner. */
+.scene__stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 12;
+  padding: 0;
+  border: 0;
+  background: radial-gradient(ellipse 60% 45% at 50% 62%, rgba(77, 141, 255, 0.3), transparent 70%);
+  perspective: 1100px;
+  cursor: pointer;
+}
+
+.scene__screen {
+  position: absolute;
+  inset: 0 0 auto 12%;
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(120, 160, 255, 0.35);
+}
+
+.scene__screen img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.7s var(--ease-out); }
+.scene__stage:hover .scene__screen img { scale: 1.05; }
+.scene__model { position: absolute; left: -2%; bottom: -4%; width: 50%; }
+
+.scene__info { display: grid; gap: 0.85rem; justify-items: start; perspective: 900px; }
+.scene__status { padding: 0.25rem 0.65rem; border-radius: 999px; background: rgba(77, 141, 255, 0.2); color: #a9c4ff; font: 500 0.72rem / 1.2 var(--mono); }
+.scene__title { font-size: clamp(1.7rem, 1rem + 2.6vw, 3.1rem); }
+.scene__tagline { color: var(--amber); font-size: var(--step-1); line-height: 1.35; }
+.scene__description { max-width: 52ch; color: var(--text-strong); font-size: 1rem; }
+
+.scene__stack { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.scene__stack li { padding: 0.25rem 0.7rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.8rem; color: var(--text-strong); background: rgba(5, 11, 26, 0.5); }
+.scene__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.5rem; }
+
+@media (min-width: 900px) {
+  .scene { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); min-height: 84svh; }
+  .scene:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .scene:nth-child(even) .scene__stage { order: 1; }
+  .scene:nth-child(even) .scene__screen { inset: 0 12% auto 0; }
+  .scene:nth-child(even) .scene__model { left: auto; right: -2%; }
+}
+
+@media (max-width: 599px) {
+  .scene__tagline { font-size: var(--step-0); }
+  .scene__actions { width: 100%; }
+  .scene__actions .button { flex: 1 1 auto; min-height: 44px; padding: 0.6rem 0.9rem; font-size: 0.9rem; }
+}
+
+.project-dialog {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: clamp(0.75rem, 3vw, 2.5rem);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  perspective: 1200px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.project-dialog::backdrop { background: rgba(2, 6, 15, 0.82); backdrop-filter: blur(8px); }
+
+.project-dialog__panel {
+  position: relative;
+  max-width: 1120px;
+  margin: auto;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--navy);
+  overflow: hidden;
+  transform-origin: 50% 0;
+}
+
+.project-dialog__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(5, 11, 26, 0.8);
+  color: var(--text-strong);
+  cursor: pointer;
+}
+
+.project-dialog__close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+.project-dialog__video { position: relative; aspect-ratio: 16 / 9; background: #000; }
+.project-dialog__video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.project-dialog__cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+
+.project-dialog__body { display: grid; gap: 1rem; padding: clamp(1.25rem, 4vw, 2.5rem); }
+.project-dialog__body h3 { font-size: var(--step-3); }
+.project-dialog__tagline { color: var(--amber); font-size: var(--step-1); }
+.project-dialog__description { max-width: 65ch; color: var(--text-strong); }
+
+.project-dialog__stack { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.project-dialog__stack li { padding: 0.35rem 0.8rem; border: 1px solid var(--line); border-radius: 999px; font-size: var(--step--1); }
+
+.project-dialog__links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+
+/* Wide screens: video beside the details, so every link is visible without scrolling. */
+@media (min-width: 900px) {
+  .project-dialog__panel { display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; }
+  .project-dialog__video, .project-dialog__cover { margin: 1.25rem 0 1.25rem 1.25rem; border-radius: 16px; overflow: hidden; }
+  .project-dialog__body { padding: 3.75rem 2rem 2rem; }
+}
+
+@media (max-width: 600px) {
+  .project-dialog__links .button { flex: 1 1 100%; }
+}

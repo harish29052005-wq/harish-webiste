@@ -1,0 +1,105 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Intro } from '@/components/intro/intro'
+import { Navbar } from '@/components/navbar/navbar'
+import { useI18n } from '@/i18n/i18n'
+import { gsap, prefersReducedMotion, ScrollTrigger, startSmoothScroll } from '@/lib/motion'
+import type { Portfolio } from '@/lib/types'
+import { usePortfolio } from '@/lib/use-portfolio'
+import { About } from '@/sections/about/about'
+import { Achievements } from '@/sections/achievements/achievements'
+import { Contact } from '@/sections/contact/contact'
+import { Education } from '@/sections/education/education'
+import { Experience } from '@/sections/experience/experience'
+import { Hero } from '@/sections/hero/hero'
+import { Projects } from '@/sections/projects/projects'
+import { Skills } from '@/sections/skills/skills'
+import { Backdrop, ModelAnchor, ModelRow, WorldCanvas } from '@/world/world-canvas'
+
+function App() {
+  const { lang } = useI18n()
+  const page = usePortfolio()
+  const scrollBeforeSwitch = useRef(0)
+  // The opening plays once per visit. The 3D layers start behind the finished name, and the page mounts
+  // as the name zooms away, so the hero's entrance follows on.
+  const [intro, setIntro] = useState<'writing' | 'written' | 'leaving' | 'over'>(() => (prefersReducedMotion() ? 'over' : 'writing'))
+  const isIntroDone = intro === 'leaving' || intro === 'over'
+  const isPageShown = page !== null && isIntroDone
+  const onIntroWritten = useCallback(() => setIntro('written'), [])
+  const onIntroLeave = useCallback(() => setIntro('leaving'), [])
+
+  useEffect(() => startSmoothScroll(), [])
+
+  // Sections remount per language (so every animation re-measures the new text);
+  // keep the reader at the same place on the page.
+  useLayoutEffect(() => {
+    scrollBeforeSwitch.current = window.scrollY
+  }, [lang])
+
+  // Pinned sections depend on exact positions: re-measure once fonts settle, and again
+  // whenever the page height changes (images, icons and thumbnails load in later).
+  useEffect(() => {
+    if (!isPageShown) return
+    document.fonts.ready.then(() => {
+      ScrollTrigger.refresh()
+      if (scrollBeforeSwitch.current) window.scrollTo(0, scrollBeforeSwitch.current)
+    })
+    let timer = 0
+    let lastHeight = document.body.scrollHeight
+    const ro = new ResizeObserver(() => {
+      if (Math.abs(document.body.scrollHeight - lastHeight) < 2) return
+      lastHeight = document.body.scrollHeight
+      clearTimeout(timer)
+      timer = window.setTimeout(() => ScrollTrigger.refresh(), 200)
+    })
+    ro.observe(document.body)
+    return () => {
+      ro.disconnect()
+      clearTimeout(timer)
+    }
+  }, [page, isPageShown])
+
+  // Every section heading swings up out of the page in 3D as it arrives.
+  useEffect(() => {
+    if (!isPageShown || prefersReducedMotion()) return
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>('main .section__title').forEach((title) => {
+        gsap.from(title, {
+          rotateX: -75, z: -260, yPercent: 40, opacity: 0, transformOrigin: '50% 100%', transformPerspective: 900, ease: 'none',
+          scrollTrigger: { trigger: title, start: 'top 98%', end: 'top 62%', scrub: 0.6 },
+        })
+      })
+    })
+    return () => ctx.revert()
+  }, [page, isPageShown])
+
+  return (
+    <>
+      {intro !== 'over' && <Intro isReady={page !== null} onWritten={onIntroWritten} onLeave={onIntroLeave} onEnd={() => setIntro('over')} />}
+      {intro !== 'writing' && <><Backdrop /><WorldCanvas /></>}
+      {isPageShown && <Page data={page.data} lang={page.lang} />}
+    </>
+  )
+}
+
+function Page({ data, lang }: { data: Portfolio; lang: string }) {
+  return (
+    <>
+      <Navbar name={data.profile.fullName} avatar={data.profile.avatar} />
+      <main key={lang}>
+        <Hero data={data} />
+        <About data={data} />
+        <ModelAnchor type="distros" className="model-wide" />
+        <Skills data={data} />
+        <Projects data={data} />
+        <ModelRow types={['camera', 'vault', 'fingerprint']} />
+        <Experience data={data} />
+        <Achievements data={data} />
+        <ModelRow types={['hook', 'cipher', 'bug']} />
+        <Education data={data} />
+        <Contact data={data} />
+      </main>
+    </>
+  )
+}
+
+export default App

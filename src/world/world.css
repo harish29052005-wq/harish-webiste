@@ -1,0 +1,45 @@
+.world {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.model-anchor {
+  pointer-events: none;
+  aspect-ratio: 1;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.backdrop[data-ready='true'] { opacity: 1; }
+
+/* Content sits between the backdrop world and the front layer of models. */
+main { position: relative; z-index: 1; }
+
+/* Between sections: a row of three models, the middle one leading. */
+.model-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2.5rem) var(--gutter);
+}
+
+.model-row .model-anchor { width: min(88%, 220px); }
+.model-row .model-anchor:nth-child(2) { width: min(112%, 320px); }
+
+/* Carousels fill whatever width they get. */
+.model-wide { width: min(100% - 2 * var(--gutter), 1080px); height: clamp(230px, 30vw, 400px); aspect-ratio: auto; margin: 0 auto; }

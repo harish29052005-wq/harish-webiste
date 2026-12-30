@@ -1,0 +1,15 @@
+3D assets used on this site
+
+Poly Haven (polyhaven.com), CC0 public domain:
+  chemistry, circuit-board, laptop, magnifier, security-camera, shelves
+
+Solar System Scope (solarsystemscope.com/textures), CC BY 4.0, resized:
+  earth-night
+
+Simple Icons (simpleicons.org), CC0: outlines of the tool and Linux distribution logos.
+All logos are trademarks of their owners.
+
+tux: built for this site from the outlines of the official logo, Tux, the Linux mascot, created by Larry Ewing
+(lewing@isc.tamu.edu) with The GIMP.
+
+Generated for this site: bus, gavel, hacker, masks

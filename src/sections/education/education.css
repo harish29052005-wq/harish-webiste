@@ -1,0 +1,66 @@
+/* A timeline from school to engineering: model, line, card. */
+.journey { margin: clamp(1.5rem, 4vw, 3rem) 0 0; padding: 0; list-style: none; }
+
+.journey__stop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5rem minmax(0, 1.5fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  perspective: 1200px;
+}
+
+.journey__model { width: min(100%, 330px); justify-self: center; }
+
+/* The line runs unbroken through every stop, with the year sitting on it. */
+.journey__line { position: relative; align-self: stretch; display: grid; place-items: center; }
+.journey__line::before, .journey__fill { content: ''; position: absolute; inset: 0 auto; left: calc(50% - 1.5px); width: 3px; background: var(--line); }
+.journey__fill { background: linear-gradient(var(--signal), var(--amber)); transform-origin: 50% 0; }
+.journey__year { position: relative; padding: 0.55rem 0.8rem; border-radius: 999px; background: var(--amber); color: var(--navy); font: 600 0.9rem / 1 var(--mono); }
+
+.journey__card {
+  position: relative;
+  padding: clamp(1.4rem, 3vw, 2rem);
+  border: 1px solid rgba(77, 141, 255, 0.35);
+  border-radius: 26px;
+  background: linear-gradient(160deg, rgba(23, 46, 96, 0.85), rgba(5, 11, 26, 0.92));
+  backdrop-filter: blur(10px);
+  box-shadow: 0 50px 90px -40px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.journey__meta { display: flex; justify-content: space-between; gap: 1rem; font: 500 0.74rem / 1.3 var(--mono); color: var(--signal); }
+
+.journey__mark {
+  margin-top: 0.6rem;
+  font: 700 clamp(2.6rem, 1.5rem + 4vw, 4.6rem) / 1 var(--display);
+  letter-spacing: -0.05em;
+  color: transparent;
+  background: linear-gradient(180deg, #eaf1ff 20%, #4d8dff);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.journey__institution { margin-top: 0.75rem; font-size: var(--step-1); letter-spacing: -0.02em; }
+.journey__degree { margin-top: 0.3rem; color: var(--text-strong); }
+
+.journey__score {
+  display: inline-block;
+  margin-top: 0.9rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--amber);
+  color: var(--navy);
+  font: 600 0.85rem / 1.2 var(--mono);
+}
+
+.journey__note { margin-top: 0.9rem; font-size: 0.92rem; line-height: 1.5; }
+.journey__place { margin-top: 0.5rem; font-size: var(--step--1); }
+.journey__stop .journey__card { margin-block: clamp(1.75rem, 5vw, 3.5rem); }
+
+/* Phones: the line moves to the left edge, the model sits above its card. */
+@media (max-width: 799px) {
+  .journey__stop { grid-template-columns: 3.75rem minmax(0, 1fr); gap: 0 1rem; }
+  .journey__line { grid-area: 1 / 1 / 3 / 2; }
+  .journey__year { padding: 0.5rem 0.6rem; font-size: 0.8rem; }
+  .journey__model { grid-area: 1 / 2; width: 170px; margin-top: 2rem; }
+  .journey__stop .journey__card { grid-area: 2 / 2; margin-block: 1rem 2rem; }
+}

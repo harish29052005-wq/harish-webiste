@@ -1,0 +1,64 @@
+// Photo-studio lighting shared by both 3D layers: softboxes in a dark room, reflected by every surface.
+import {
+  ACESFilmicToneMapping, BackSide, BoxGeometry, Color, DirectionalLight, HemisphereLight, Mesh, MeshBasicMaterial,
+  PlaneGeometry, PMREMGenerator, Scene, type Camera, type Object3D, type WebGLRenderer,
+} from 'three'
+
+/** [width, height, position, colour, brightness] of each softbox; all of them face the middle of the room. */
+const SOFTBOXES: [number, number, [number, number, number], number, number][] = [
+  [7, 7, [0, 9.5, 2], 0xffffff, 6],
+  [2.6, 9, [-9, 2, 3], 0xdfeaff, 6],
+  [2.6, 9, [9, 2, 2], 0xffead0, 5.5],
+  [16, 10, [0, 3, 10], 0xf2f5ff, 0.8], // what a surface facing the reader mirrors
+  [2, 8, [-7, 1, -7], 0x6f9dff, 9],
+  [2, 8, [7, 0, -7], 0xffc987, 6],
+]
+
+export function lightStudio(renderer: WebGLRenderer, scene: Scene) {
+  renderer.toneMapping = ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1
+  // Reading compile logs makes the page wait for the graphics driver.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV
+
+  const room = new Scene()
+  const made: { dispose(): void }[] = []
+  const place = (geometry: BoxGeometry | PlaneGeometry, material: MeshBasicMaterial) => {
+    made.push(geometry, material)
+    const mesh = new Mesh(geometry, material)
+    room.add(mesh)
+    return mesh
+  }
+  place(new BoxGeometry(24, 24, 24), new MeshBasicMaterial({ color: 0x1a2336, side: BackSide }))
+  for (const [width, height, at, color, brightness] of SOFTBOXES) {
+    const box = place(new PlaneGeometry(width, height), new MeshBasicMaterial({ color: new Color(color).multiplyScalar(brightness) }))
+    box.position.set(...at)
+    box.lookAt(0, 0, 0)
+  }
+  const pmrem = new PMREMGenerator(renderer)
+  const target = pmrem.fromScene(room, 0.02)
+  pmrem.dispose()
+  made.forEach((m) => m.dispose())
+  scene.environment = target.texture
+
+  const key = new DirectionalLight(0xfff1dc, 1.7)
+  key.position.set(5, 7, 9)
+  const rim = new DirectionalLight(0x7fa8ff, 2)
+  rim.position.set(-7, 2, -5)
+  scene.add(key, rim, new HemisphereLight(0xcfdcff, 0x0a1020, 0.5))
+  return { key, dispose: () => target.dispose() }
+}
+
+let lastJob: Promise<unknown> = Promise.resolve()
+/**
+ * Compiles an object's shaders ahead of its first draw, without holding up the page.
+ * One object at a time across both 3D layers: they share a graphics driver, and a draw waits for whatever it is still compiling.
+ */
+export function prepare(renderer: WebGLRenderer, object: Object3D, camera: Camera, scene: Scene) {
+  const job = lastJob.then(async () => {
+    await renderer.compileAsync(object, camera, scene)
+    // Three.js reads each program's inputs at its first draw; reading them now is instant.
+    renderer.info.programs?.forEach((program) => program.getUniforms())
+  })
+  lastJob = job.catch(() => {})
+  return job
+}

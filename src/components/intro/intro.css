@@ -1,0 +1,52 @@
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* The dark sheet fades on its own, so the page shows through while the name is still flying away. */
+.intro::before { content: ''; position: absolute; inset: 0; background: var(--navy-deep); }
+
+.intro__code {
+  position: relative;
+  display: flex;
+  margin: 0;
+  color: var(--green);
+  font: 600 clamp(1.6rem, 7.4vw, 6rem) / 1.3 var(--mono);
+  white-space: pre;
+  text-shadow: 0 0 0.5em rgba(94, 240, 143, 0.45);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.intro__char { width: 0; opacity: 0; }
+
+/* The cursor stands where the next character will go. */
+.intro__close { position: relative; }
+.intro__close::before {
+  content: '';
+  position: absolute;
+  inset: 0.14em auto 0.14em -0.03em;
+  width: 0.06em;
+  background: currentColor;
+  opacity: 0;
+}
+
+/* 0 s: </> appears. 0.65 s: it opens and the name is typed. 2.25 s: it zooms out, gone by 3 s. */
+.intro[data-started='true'] .intro__code { animation: intro-appear 0.5s var(--ease-out) forwards; }
+.intro[data-started='true'] .intro__char { animation: intro-type 0.1s linear calc(0.65s + var(--i) * 0.075s) forwards; }
+.intro[data-started='true'] .intro__close::before { animation: intro-cursor 0.5s steps(1) 0.5s infinite; }
+
+.intro[data-leaving='true'] { pointer-events: none; }
+.intro[data-leaving='true']::before { animation: intro-lift 0.5s ease-in 0.2s forwards; }
+.intro[data-leaving='true'] .intro__code { opacity: 1; animation: intro-away 0.75s cubic-bezier(0.55, 0, 0.8, 0.4) forwards; }
+.intro[data-leaving='true'] .intro__close::before { animation: none; }
+
+@keyframes intro-appear { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: none; } }
+@keyframes intro-type { to { width: 1ch; opacity: 1; } }
+@keyframes intro-cursor { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes intro-lift { to { opacity: 0; } }
+@keyframes intro-away { 70% { opacity: 1; } to { transform: scale(0.03); opacity: 0; } }
