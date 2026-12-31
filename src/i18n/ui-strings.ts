@@ -31,7 +31,7 @@ export const UI = {
   closeProject: 'Close project', builtWith: 'Built with', openLive: 'Open live site', getApp: 'Get the app',
   viewCode: 'View code on GitHub', watchYoutube: 'Watch on YouTube', demoVideo: 'demo video',
 
-  skillGroups: 'Skill groups', allSkills: 'All',
+  skillGroups: 'Skill groups', allSkills: 'All', showMore: 'Load more', showLess: 'Show less',
 
   award: 'Award', certification: 'Certification', hackathon: 'Hackathon',
   competition: 'Competition', publication: 'Publication', scholarship: 'Scholarship', openSource: 'Open source',

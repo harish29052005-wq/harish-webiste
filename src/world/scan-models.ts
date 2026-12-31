@@ -14,8 +14,6 @@ export const hacker = (): Model => {
   return { ...model, update: (_, t) => { group.scale.y = 1 + Math.sin(t * 1.5) * 0.006; group.rotation.x = Math.sin(t * 0.5) * 0.025 } }
 }
 
-export const gavel = (): Model => scan('gavel', { size: 1.05, turn: [0.12, -2.35, 0], onLoad: polish(0.42, 0.05, 0xb88f78) })
-export const masks = (): Model => scan('masks', { size: 1.1, turn: [0, -Math.PI / 2, 0], onLoad: polish(0.36, 0.85) })
 
 export const bus = (): Model => {
   const model = scan('bus', { size: 1.12, turn: [0.16, -2.3, 0], onLoad: polish(0.38, 0.1) })
@@ -51,12 +49,6 @@ export const tux = (): Model => {
     // Sits and looks around, rocking a little.
     update(_, t) { model.group.rotation.set(0, Math.sin(t * 0.45) * 0.28, Math.sin(t * 1.3) * 0.02) },
   }
-}
-
-export const camera = (): Model => {
-  const model = scan('security-camera', { size: 1.05 })
-  // Sweeps the room, resting at each end.
-  return { ...model, update: (_, t) => { model.group.rotation.set(0.12, 0.75 + Math.max(-0.5, Math.min(0.5, Math.sin(t * 0.55) * 0.8)), 0) } }
 }
 
 export const chemistry = (): Model =>

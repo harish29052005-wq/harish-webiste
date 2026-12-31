@@ -189,7 +189,7 @@ export const portfolio: Portfolio = {
         { slug: 'backblaze-b2', name: 'Backblaze B2 (Object Storage)' },
         { slug: 'netlify-render-vercel', name: 'Netlify, Render & Vercel' },
       ],
-      cover: '/files/projects/digital-shelf.webp',
+      cover: '/files/projects/digital-shelf-cover.webp',
       isFeatured: false,
     },
     {
@@ -209,7 +209,7 @@ export const portfolio: Portfolio = {
         { slug: 'websockets-socketio', name: 'WebSockets & Socket.IO' },
         { slug: 'razorpay', name: 'Razorpay Payment Gateway' },
       ],
-      cover: '/files/projects/tradelink.webp',
+      cover: '/files/projects/tradelink-cover.webp',
       isFeatured: false,
     },
     {
@@ -228,7 +228,7 @@ export const portfolio: Portfolio = {
         { slug: 'gps-telemetry', name: 'Real-Time GPS Telemetry' },
         { slug: 'capacitor-android', name: 'Capacitor & Android Mobile Apps' },
       ],
-      cover: '/files/projects/bus-tracking-system.webp',
+      cover: '/files/projects/bus-tracking-system-cover.webp',
       isFeatured: false,
     },
     {
@@ -246,7 +246,7 @@ export const portfolio: Portfolio = {
         { slug: 'wifi-direct-p2p', name: 'Wi-Fi Direct & P2P Networking' },
         { slug: 'capacitor-android', name: 'Capacitor & Android Mobile Apps' },
       ],
-      cover: '/files/projects/file-sharing-hub.webp',
+      cover: '/files/projects/file-sharing-hub-cover.webp',
       isFeatured: false,
     },
     {
@@ -265,7 +265,7 @@ export const portfolio: Portfolio = {
         { slug: 'fastapi', name: 'FastAPI' },
         { slug: 'multithreading', name: 'Multi-threading & Parallel Computing' },
       ],
-      cover: '/files/projects/velocity.webp',
+      cover: '/files/projects/velocity-cover.webp',
       isFeatured: false,
     },
     {
@@ -283,7 +283,7 @@ export const portfolio: Portfolio = {
         { slug: 'python', name: 'Python' },
         { slug: 'pytorch-nlp', name: 'PyTorch & NLP Transformers' },
       ],
-      cover: '/files/projects/sentiment-pro.webp',
+      cover: '/files/projects/sentiment-pro-cover.webp',
       isFeatured: false,
     },
   ],

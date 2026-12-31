@@ -14,8 +14,8 @@ const STATUS: Record<string, UiKey> = {
 
 /** What each project does, as a 3D model. A project without one shows its screen alone. */
 const MODEL: Partial<Record<string, ModelType>> = {
-  'digital-shelf': 'shelf', tradelink: 'gavel', 'bus-tracking-system': 'bus',
-  'file-sharing-hub': 'phones', velocity: 'gauge', 'sentiment-pro': 'masks',
+  'digital-shelf': 'shelf', tradelink: 'marketplace', 'bus-tracking-system': 'bus',
+  'file-sharing-hub': 'phones', velocity: 'gauge', 'sentiment-pro': 'feedback',
 }
 
 const screenOf = (p: Project) => {

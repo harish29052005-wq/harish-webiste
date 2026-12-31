@@ -41,9 +41,6 @@ main { position: relative; z-index: 1; }
 
 .model-row .model-anchor { width: min(88%, 220px); }
 .model-row .model-anchor:nth-child(2):not(:last-child) { width: min(112%, 320px); }
-/* A pair stands closer together, and larger. */
-.model-row:not(:has(> :nth-child(3))) { max-width: 800px; }
-.model-row:not(:has(> :nth-child(3))) .model-anchor { width: min(92%, 270px); }
 
 /* Carousels fill whatever width they get. */
 .model-wide { width: min(100% - 2 * var(--gutter), 1080px); height: clamp(230px, 30vw, 400px); aspect-ratio: auto; margin: 0 auto; }

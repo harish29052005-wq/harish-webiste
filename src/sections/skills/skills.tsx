@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useI18n } from '@/i18n/i18n'
 import { gsap, prefersReducedMotion } from '@/lib/motion'
 import type { Portfolio } from '@/lib/types'
 import { SkillSphere } from './skill-sphere'
 import './skills.css'
+
+/** Longer lists stop here until the visitor asks for the rest. */
+const SHOWN = 10
 
 export function Skills({ data }: { data: Portfolio }) {
   const { t } = useI18n()
@@ -14,9 +18,11 @@ export function Skills({ data }: { data: Portfolio }) {
     ...groups,
   ]
   const [active, setActive] = useState(0)
+  const [isExpanded, setExpanded] = useState(false)
   const root = useRef<HTMLElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const shownTab = useRef(0)
+  const more = useRef<HTMLButtonElement>(null)
 
   // Switching groups flips the panel's chips over in 3D, one after another.
   useEffect(() => {
@@ -27,6 +33,22 @@ export function Skills({ data }: { data: Portfolio }) {
       rotateX: 0, opacity: 1, duration: 0.6, ease: 'back.out(1.6)', stagger: 0.02,
     })
   }, [active])
+
+  const select = (group: number) => {
+    setActive(group)
+    setExpanded(false)
+  }
+
+  const toggle = () => {
+    flushSync(() => setExpanded(!isExpanded))
+    // The list just got shorter above the button: keep the button where the reader can see it.
+    if (isExpanded) more.current?.scrollIntoView({ block: 'center' })
+    else if (panel.current && !prefersReducedMotion()) {
+      gsap.fromTo([...panel.current.querySelectorAll('.skills__chip')].slice(SHOWN), { rotateX: -90, opacity: 0 }, {
+        rotateX: 0, opacity: 1, duration: 0.6, ease: 'back.out(1.6)', stagger: 0.02,
+      })
+    }
+  }
 
   useEffect(() => {
     const el = root.current
@@ -55,7 +77,7 @@ export function Skills({ data }: { data: Portfolio }) {
 
         <div className="skills__layout">
           <div className="skills__hub">
-            <SkillSphere skills={sphere} active={active} avatar={data.profile.avatar} onSelect={setActive} />
+            <SkillSphere skills={sphere} active={active} avatar={data.profile.avatar} onSelect={select} />
             <p className="skills__hint">{t('spinHint')}</p>
           </div>
 
@@ -67,7 +89,7 @@ export function Skills({ data }: { data: Portfolio }) {
                   type="button"
                   className="skills__group"
                   aria-pressed={i === active}
-                  onClick={() => setActive(i)}
+                  onClick={() => select(i)}
                 >
                   <span className="skills__group-name">{c.name}</span>
                   <span className="skills__group-count">{c.skills.length} {t('tools')}</span>
@@ -82,7 +104,7 @@ export function Skills({ data }: { data: Portfolio }) {
               </p>
               {current.description && <p className="skills__description">{current.description}</p>}
               <ul className="skills__chips">
-                {current.skills.map((s) => (
+                {(isExpanded ? current.skills : current.skills.slice(0, SHOWN)).map((s) => (
                   <li key={s.slug} className="skills__chip">
                     {s.icon ? (
                       <img src={`/icons/${s.icon}.svg`} alt="" loading="lazy" width={18} height={18}
@@ -94,6 +116,12 @@ export function Skills({ data }: { data: Portfolio }) {
                   </li>
                 ))}
               </ul>
+              {current.skills.length > SHOWN && (
+                <button ref={more} type="button" className="skills__more" aria-expanded={isExpanded} onClick={toggle}>
+                  {isExpanded ? t('showLess') : `${t('showMore')} (${current.skills.length - SHOWN})`}
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                </button>
+              )}
             </div>
           </div>
         </div>

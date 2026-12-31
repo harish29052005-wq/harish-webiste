@@ -1,63 +1,10 @@
 // Cyber security models: what protects systems, and what attacks them.
-import { CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry, ExtrudeGeometry, LatheGeometry, MeshStandardMaterial, Shape, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3 } from 'three'
+import { CatmullRomCurve3, ConeGeometry, CylinderGeometry, ExtrudeGeometry, LatheGeometry, Shape, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { clamp01, COLORS, enamel, glass, glow, matte, metal, MONO, print, seeded, sheet, slab, workshop, type Model } from './kit'
+import { clamp01, enamel, matte, metal, MONO, print, seeded, sheet, slab, workshop, type Model } from './kit'
 
 const profile = (points: [number, number][]) => points.map(([x, y]) => new Vector2(x, y))
-
-// ------------------------------------------------------------------ fingerprint reader
-/** Ridges of a whorl: distance from the core, bent by a slow swirl, cut into fine lines. */
-function drawFingerprint(ctx: CanvasRenderingContext2D, size: number) {
-  const image = ctx.createImageData(size, size)
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const u = (x / size - 0.5) * 2, v = (y / size - 0.46) * 2
-      const bend = Math.sin(u * 3.1 + 0.6) * 0.1 + Math.sin(v * 4.3) * 0.06 + Math.sin((u + v) * 7) * 0.025
-      const r = Math.hypot(u * 1.25, v > 0 ? v * 0.72 : v * 0.98) + bend
-      const pores = Math.sin(u * 61) * Math.sin(v * 57) * 0.35
-      const line = clamp01((Math.sin(r * 74 + Math.atan2(v, u) * 2) + pores - 0.05) * 2.2)
-      const edge = clamp01((1 - Math.hypot(u / 0.72, v / 0.94)) * 7)
-      const i = (y * size + x) * 4
-      image.data[i] = image.data[i + 1] = image.data[i + 2] = line * edge * 255
-      image.data[i + 3] = 255
-    }
-  }
-  ctx.putImageData(image, 0, 0)
-}
-
-export function fingerprint(): Model {
-  const { group, add, sub, track, dispose } = workshop()
-  const body = sub()
-  add(slab(1.3, 1.66, 0.24, 0.16, 0.035), metal(0x2b313d, 0.46), [0, 0, 0], body)
-  add(slab(1.04, 1.3, 0.05, 0.12, 0.015), metal(0xaab2bf, 0.22), [0, 0.06, 0.115], body)
-  add(sheet(0.97, 1.23, 0.1), matte(0x05070c, { roughness: 0.3 }), [0, 0.06, 0.142], body)
-  const print512 = track(print(512, 512, (ctx) => drawFingerprint(ctx, 512)))
-  const finger = new MeshStandardMaterial({ color: 0x000000, emissive: new Color(COLORS.signal), emissiveMap: print512, emissiveIntensity: 0.7, roughness: 0.25 })
-  // The scanning light brightens the ridges it passes over.
-  const beam = { value: 0 }
-  finger.onBeforeCompile = (shader) => {
-    shader.uniforms.beam = beam
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float beam;')
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        float near = exp(-pow((vEmissiveMapUv.y - beam) * 13.0, 2.0));
-        totalEmissiveRadiance = totalEmissiveRadiance * (1.0 + near * 3.0) + vec3(0.12, 0.9, 0.42) * near * (0.12 + totalEmissiveRadiance.b * 1.6);`)
-  }
-  add(sheet(0.94, 1.14, 0.09), finger, [0, 0.06, 0.145], body)
-  add(sheet(1.0, 1.26, 0.11), glass(), [0, 0.06, 0.155], body)
-  const led = glow(COLORS.green, 2)
-  add(new CylinderGeometry(0.022, 0.022, 0.02, 24).rotateX(Math.PI / 2), led, [0, -0.7, 0.12], body)
-  for (const [x, y] of [[-0.55, 0.73], [0.55, 0.73], [-0.55, -0.73], [0.55, -0.73]]) add(new CylinderGeometry(0.026, 0.026, 0.02, 6).rotateX(Math.PI / 2), metal(0x8d96a5), [x, y, 0.12], body)
-  return {
-    group,
-    dispose,
-    update(_, t) {
-      beam.value = 0.5 + Math.cos(t * 1.1) * 0.5
-      led.emissiveIntensity = t % 1.4 < 0.7 ? 2.4 : 0.3
-    },
-  }
-}
 
 // ------------------------------------------------------------------ cipher cube: engraved blocks that scramble themselves
 export function cipher(seed = 1): Model {

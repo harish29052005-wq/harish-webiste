@@ -9,12 +9,14 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { soc } from './console-model'
 import { pipeline, rack, radar } from './devops-models'
 import { clamp01, COLORS, enamel, matte, metal, print, sheet, slab, tracker, workshop, type Model } from './kit'
+import { feedback } from './feedback-model'
 import { distros, languages, logo } from './logo-models'
 import type { LogoName } from './logo-paths'
+import { marketplace } from './marketplace-model'
 import { gauge, phones } from './project-models'
-import { bug, bus, camera, chemistry, gavel, hacker, masks, shelf, terminal } from './scan-models'
+import { bug, bus, chemistry, hacker, shelf, terminal } from './scan-models'
 import { textbooks } from './textbook-models'
-import { cipher, fingerprint, hook, key, shield } from './security-models'
+import { cipher, hook, key, shield } from './security-models'
 
 const profile = (points: [number, number][]) => points.map(([x, y]) => new Vector2(x, y))
 
@@ -213,7 +215,7 @@ export function envelope(): Model {
 }
 
 const BUILDERS = {
-  bug, bus, camera, chemistry, cipher, database, distros, envelope, fingerprint, gauge, gavel, hacker, hook, key, languages, masks,
+  bug, bus, chemistry, cipher, database, distros, envelope, feedback, gauge, hacker, hook, key, languages, marketplace,
   phones, pipeline, rack, radar, shelf, shield, soc, terminal, trophy, textbooks,
 }
 export type ModelType = keyof typeof BUILDERS | `logo-${LogoName}`
