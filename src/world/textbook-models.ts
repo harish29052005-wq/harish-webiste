@@ -5,7 +5,7 @@ import { enamel, matte, print, sheet, slab, workshop, type Model } from './kit'
 type Paint = (ctx: CanvasRenderingContext2D) => void
 interface Book { title: string; color: string; ink: string; picture?: Paint }
 
-const SANS = '"Geist Variable", "Nirmala UI", "Noto Sans Kannada", system-ui, sans-serif'
+const SANS = '"Plus Jakarta Sans Variable", "Nirmala UI", "Noto Sans Kannada", system-ui, sans-serif'
 const WIDTH = 0.8, HEIGHT = 1.08, THICK = 0.17, BOARD = 0.016
 
 /** Parabola, axes and a set square. */

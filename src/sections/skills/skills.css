@@ -94,7 +94,7 @@
   border-radius: 15px;
   background: linear-gradient(150deg, #1b386f, #0a1430);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 12px 24px -10px rgba(0, 0, 0, 0.9);
-  font: 700 0.78rem / 1 var(--display);
+  font: 700 semi-expanded 0.78rem / 1 var(--display);
   transition: border-color 0.3s;
 }
 
@@ -110,8 +110,8 @@
 }
 
 .skills__card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
-.skills__card-title { font: 600 var(--step-1) / 1.2 var(--display); color: var(--text-strong); letter-spacing: -0.02em; }
-.skills__card-count { font: 500 0.75rem / 1 var(--mono); color: var(--signal); }
+.skills__card-title { font: 600 semi-expanded var(--step-1) / 1.2 var(--display); color: var(--text-strong); letter-spacing: -0.02em; }
+.skills__card-count { font: 500 0.75rem / 1 var(--sans); color: var(--signal); }
 .skills__description { margin-top: 0.75rem; }
 
 .skills__chips {
@@ -193,7 +193,7 @@
 .skills__group:hover { border-color: var(--text-soft); transform: translateY(-2px); }
 .skills__group[aria-pressed='true'] { border-color: transparent; background: none; }
 .skills__group-name { color: var(--text-strong); font-weight: 600; font-size: 0.9rem; line-height: 1.25; }
-.skills__group-count { font: 500 0.7rem / 1 var(--mono); }
+.skills__group-count { font: 500 0.7rem / 1 var(--sans); }
 
 @media (min-width: 960px) {
   .skills__layout { grid-template-columns: 1fr 1.05fr; align-items: start; }

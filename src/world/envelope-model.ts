@@ -2,7 +2,7 @@
 import {
   DoubleSide, ExtrudeGeometry, PlaneGeometry, RepeatWrapping, Shape, Vector2, type MeshStandardMaterialParameters,
 } from 'three'
-import { clamp01, enamel, matte, print, seeded, sheet, slab, workshop, type Model } from './kit'
+import { clamp01, enamel, matte, print, seeded, sheet, slab, workshop, type Model, SANS } from './kit'
 import { sideOn, strip } from './work-bag'
 
 const W = 1.62, H = 1.06
@@ -55,9 +55,9 @@ const writing = () => print(1400, 946, (ctx) => {
   }
   // Large and dark enough to read on a phone; the lines keep clear of the creases.
   ctx.fillStyle = '#0c1838'
-  ctx.font = '700 132px "Geist Variable", system-ui, sans-serif'
+  ctx.font = `700 132px ${SANS}`
   ctx.fillText("Hello! I'm Harish.", 90, 158)
-  ctx.font = '600 86px "Geist Variable", system-ui, sans-serif'
+  ctx.font = `600 86px ${SANS}`
   LINES.forEach((line, i) => ctx.fillText(line, 90, [274, 412, 520][i]))
 })
 
@@ -72,7 +72,7 @@ const mark = () => {
     ctx.beginPath()
     ctx.arc(128, 128, 110, 0, Math.PI * 2)
     ctx.stroke()
-    ctx.font = '700 118px "Geist Variable", system-ui, sans-serif'
+    ctx.font = `700 118px ${SANS}`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText('H', 128, 136)

@@ -1,9 +1,8 @@
 // Digital Shelf: a steel filing drawer whose files leave for the cloud.
 import { Color, Group, MeshBasicMaterial, PlaneGeometry, Shape, ExtrudeGeometry, SRGBColorSpace, TextureLoader, CylinderGeometry, type Mesh } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { clamp01, enamel, fuse, matte, metal, print, sheet, slab, workshop, type Model } from './kit'
+import { clamp01, enamel, fuse, matte, metal, print, sheet, slab, workshop, type Model, SANS } from './kit'
 
-const SANS = '"Geist Variable", system-ui, sans-serif'
 const FOLDERS = ['Photos', 'Notes', 'Code', 'Videos', 'Music', 'Exams', 'Work', 'Backup', 'Travel']
 const MANILA = [0xe3bf7d, 0xdcb56f, 0xe8c88c]
 /** Width, height and depth of the cabinet; how far the top drawer stands out of it. */

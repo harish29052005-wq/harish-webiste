@@ -157,6 +157,12 @@ const BUILDERS = {
 }
 export type ModelType = keyof typeof BUILDERS | `logo-${LogoName}`
 
+/** The models placed on the page, in reading order: made during the opening, before anyone scrolls. */
+export const PAGE_MODELS: ModelType[] = [
+  'hacker', 'terminal', 'distros', 'languages', 'drawer', 'marketplace', 'bus', 'phones', 'gauge', 'feedback', 'bag', 'desk',
+  'trophy', 'medal2', 'medal3', 'diploma', 'firewall', 'phishing', 'cipher', 'soc', 'bug', 'textbooks', 'chemistry', 'envelope',
+]
+
 export function createModel(type: ModelType, seed = 1): Model {
   if (type in BUILDERS) return BUILDERS[type as keyof typeof BUILDERS](seed)
   return logo(type.slice('logo-'.length) as LogoName)

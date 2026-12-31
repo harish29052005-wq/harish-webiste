@@ -120,7 +120,7 @@ export function Navbar({ name, avatar, pageLang }: { name: string; avatar?: stri
           <span className="navbar__name">{name}</span>
         </a>
 
-        <ul ref={links} id="navbar-links" className={`navbar__links ${isMenuOpen ? 'navbar__links--open' : ''}`} onPointerLeave={() => setPreviewId(null)}>
+        <ul ref={links} id="navbar-links" data-lenis-prevent className={`navbar__links ${isMenuOpen ? 'navbar__links--open' : ''}`} onPointerLeave={() => setPreviewId(null)}>
           {NAV_LINKS.map(({ id, label }, i) => (
             <li key={id} style={{ '--i': i } as CSSProperties}>
               <a

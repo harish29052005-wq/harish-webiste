@@ -2,22 +2,28 @@ import { useEffect, useRef } from 'react'
 import type { ModelType } from './models'
 import './world.css'
 
-/** The page-wide 3D layer. Three.js loads after first paint. */
-export function WorldCanvas() {
+/** The page-wide 3D layer. Reports when every model on the page is made (or can't be). */
+export function WorldCanvas({ onReady }: { onReady: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     let disposed = false
     let world: { dispose(): void } | null = null
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     import('./world').then(({ createWorld }) => {
-      if (!disposed && canvas.current) world = createWorld(canvas.current, reduced)
-    }).catch((e: unknown) => console.warn('3D models unavailable:', e))
+      if (disposed || !canvas.current) return
+      const created = createWorld(canvas.current, reduced)
+      world = created
+      return created.ready.then(onReady)
+    }).catch((e: unknown) => {
+      console.warn('3D models unavailable:', e)
+      onReady()
+    })
     return () => {
       disposed = true
       world?.dispose()
     }
-  }, [])
-  return <canvas ref={canvas} className="world" aria-hidden="true" />
+  }, [onReady])
+  return <div className="world-layer" aria-hidden="true"><canvas ref={canvas} className="world" /></div>
 }
 
 /** The page-wide 3D world behind every section (skipped for reduced motion). */

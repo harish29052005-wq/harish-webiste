@@ -1,24 +1,35 @@
-// One fixed, transparent WebGL layer for the whole page. Each `[data-model]` element in the
+// One transparent WebGL layer for the whole page, fixed to the screen (or carried by the page on touch screens). Each `[data-model]` element in the
 // DOM is an anchor: its 3D model is drawn over the anchor's box and turns as it scrolls by.
 import { Group, MathUtils, Mesh, PerspectiveCamera, Scene, WebGLRenderer, type Texture } from 'three'
+import { gsap, hasTouchScroll, switchToNativeTouch, watchScroll } from '@/lib/motion'
 import type { Model } from './kit'
-import { createModel, type ModelType } from './models'
-import { lightStudio, prepare } from './studio'
+import { createModel, PAGE_MODELS, type ModelType } from './models'
+import { countFrame, lightStudio, onSlow, prepare } from './studio'
 
 const FOV = 35
 const CAMERA_Z = 12
+/** How far past each edge of the screen the in-page canvas reaches, in screens (world.css). */
+const OVERSCAN = 0.3
+/** Models are built between scrolls, but one the reader is about to meet never waits longer than this. */
+const PATIENCE_MS = 2500
+/** Time given to building in one frame. */
+const BUILD_MS = 10
 // This looks good from every side, so it turns all the way round. The rest have a front and only sway.
 const SPINS = new Set<ModelType>(['cipher'])
 // Carousels move their own parts and stay square to the reader.
 const WIDE = new Set<ModelType>(['distros', 'languages'])
 
-interface Anchor {
+interface Made {
   pivot: Group
   model: Model
   type: ModelType
+  /** Settles once it has been drawn (out of sight), so drawing it costs nothing extra. */
+  prepared: Promise<void>
+}
+
+interface Anchor extends Made {
   seed: number
   isVisible: boolean
-  /** Its shaders are compiled, so drawing it costs nothing extra. */
   isPrepared: boolean
   /** 0 to 1: grows in once prepared, in case the reader got there first. */
   shown: number
@@ -26,6 +37,10 @@ interface Anchor {
 
 export function createWorld(canvas: HTMLCanvasElement, isReduced: boolean) {
   const isNarrow = window.matchMedia('(max-width: 899px)').matches
+  // Where the browser scrolls by touch itself, scripts hear of it late: models in a fixed canvas would trail behind the text.
+  const isInPage = hasTouchScroll()
+  canvas.classList.toggle('world--in-page', isInPage)
+  const overscan = isInPage ? OVERSCAN : 0
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, isNarrow ? 1.5 : 1.75))
   const scene = new Scene()
@@ -49,10 +64,9 @@ export function createWorld(canvas: HTMLCanvasElement, isReduced: boolean) {
       a.isVisible = e.isIntersecting
       a.pivot.visible = a.isVisible && a.isPrepared
     }
-  }, { rootMargin: '15% 0px' })
+  }, { rootMargin: isInPage ? '35% 0px' : '15% 0px' })
 
-  // Models are built (and their files downloaded) as they come within a screen or so of the reader,
-  // one per frame, so opening the page never stalls on all of them at once.
+  // Every model is made ahead, during the opening and in pauses after it. One the reader is approaching jumps the queue.
   const queue: HTMLElement[] = []
   const waiting = new Set<HTMLElement>()
   const approach = new IntersectionObserver((entries) => {
@@ -64,30 +78,48 @@ export function createWorld(canvas: HTMLCanvasElement, isReduced: boolean) {
       queue.push(el)
       el.dataset.state = 'loading' // shows its skeleton (world.css)
     }
-  }, { rootMargin: '130% 0px' })
-  function build(el: HTMLElement) {
-    const type = el.dataset.model as ModelType
-    const seed = Number(el.dataset.seed ?? 1)
+  }, { rootMargin: isInPage ? '320% 0px' : '250% 0px' })
+
+  const ahead = [...PAGE_MODELS]
+  const stock = new Map<ModelType, Made>()
+  let preparing = 0
+  function make(type: ModelType, seed: number): Made {
     const model = createModel(type, seed)
     const pivot = new Group()
     pivot.add(model.group)
     pivot.visible = false
     scene.add(pivot)
-    const anchor: Anchor = { pivot, model, type, seed, isVisible: false, isPrepared: false, shown: 0 }
-    anchors.set(el, anchor)
-    observer.observe(el)
-    warmUp(pivot, model)
+    preparing++
+    const prepared = warmUp(pivot, model)
       .catch((e: unknown) => console.warn(`3D model ${type} not prepared:`, e))
-      .finally(() => {
-        anchor.isPrepared = true
-        pivot.visible = anchor.isVisible
-        el.dataset.state = 'ready'
-      })
+      .finally(() => { preparing-- })
+    return { pivot, model, type, prepared }
+  }
+  function discard(made: Made) {
+    scene.remove(made.pivot)
+    made.model.dispose()
   }
 
-  // Shaders and textures reach the graphics card while the model is still off screen, one texture per
-  // frame, so nothing hitches when it scrolls into view.
+  function place(el: HTMLElement) {
+    const type = el.dataset.model as ModelType
+    const seed = Number(el.dataset.seed ?? 1)
+    const made = stock.get(type) ?? make(type, seed)
+    stock.delete(type)
+    const anchor: Anchor = { ...made, seed, isVisible: false, isPrepared: false, shown: 0 }
+    anchors.set(el, anchor)
+    observer.observe(el)
+    made.prepared.then(() => {
+      if (anchors.get(el) !== anchor) return
+      anchor.isPrepared = true
+      anchor.pivot.visible = anchor.isVisible
+      el.dataset.state = 'ready'
+    })
+  }
+
+  // Shaders, textures and shapes all reach the graphics card while the model is still out of sight:
+  // one texture per frame, then a first drawing too small to see.
   const uploads: Texture[] = []
+  const debuts: { pivot: Group; done: () => void }[] = []
   async function warmUp(pivot: Group, model: Model) {
     await model.ready
     if (!pivot.parent) return
@@ -98,6 +130,30 @@ export function createWorld(canvas: HTMLCanvasElement, isReduced: boolean) {
     })
     uploads.push(...textures)
     await prepare(renderer, pivot, camera, scene)
+    await new Promise<void>((done) => debuts.push({ pivot, done }))
+  }
+
+  /** Does a little loading work. Returns whether there was any. */
+  function work(now: number, isPaused: boolean) {
+    const texture = uploads.shift()
+    if (texture) {
+      renderer.initTexture(texture)
+      return true
+    }
+    let isBusy = false
+    do {
+      const next = queue.shift()
+      if (next) {
+        if (next.isConnected) place(next)
+      } else {
+        const type = isPaused ? ahead.shift() : undefined
+        if (!type) break
+        if (stock.has(type) || [...anchors.values()].some((a) => a.type === type)) continue
+        stock.set(type, make(type, 1))
+      }
+      isBusy = true
+    } while (isPaused && performance.now() - now < BUILD_MS)
+    return isBusy
   }
 
   // Sections remount (language switch, data refresh): keep anchors in step with the DOM.
@@ -105,10 +161,11 @@ export function createWorld(canvas: HTMLCanvasElement, isReduced: boolean) {
     const found = new Set(document.querySelectorAll<HTMLElement>('[data-model]'))
     for (const [el, a] of anchors) {
       if (found.has(el)) continue
-      scene.remove(a.pivot)
-      a.model.dispose()
       observer.unobserve(el)
       anchors.delete(el)
+      a.pivot.visible = false
+      if (stock.has(a.type)) discard(a)
+      else stock.set(a.type, a)
     }
     for (const el of waiting) {
       if (found.has(el)) continue
@@ -139,40 +196,65 @@ export function createWorld(canvas: HTMLCanvasElement, isReduced: boolean) {
   window.addEventListener('pointermove', onPointer, { passive: true })
 
   let width = 0
-  let height = 0
+  let tall = 0 // the canvas
+  let height = 0 // the screen
   let wasDrawing = false
   let last = performance.now()
-  let raf = 0
+  let lastWork = last
+  const scroll = watchScroll()
+  let settle = () => {}
+  const ready = new Promise<void>((resolve) => { settle = resolve })
 
-  function frame(now: number) {
-    raf = requestAnimationFrame(frame)
-    const dt = Math.min(0.05, (now - last) / 1000)
+  let ratio = renderer.getPixelRatio()
+  const stopPace = onSlow((slowness) => {
+    if (slowness === 2) renderer.setPixelRatio(ratio *= 0.8)
+    if (slowness === 3) switchToNativeTouch()
+  })
+
+  function frame() {
+    const now = performance.now()
+    const gap = now - last
+    const dt = Math.min(0.05, gap / 1000)
     last = now
     const t = isReduced ? 0 : now / 1000
-    const texture = uploads.shift()
-    if (texture) renderer.initTexture(texture)
-    else {
-      const next = queue.shift()
-      if (next?.isConnected) build(next)
+    const isPaused = !scroll.isMoving()
+    let isLoading = false
+    if (isPaused || now - lastWork > PATIENCE_MS) {
+      lastWork = now
+      isLoading = work(now, isPaused)
+    }
+    const debut = isPaused || queue.length === 0 ? debuts.shift() : undefined
+    if (!isLoading && !debut && ahead.length + queue.length + preparing === 0) {
+      settle()
+      countFrame(gap)
     }
 
-    if (window.innerWidth !== width || window.innerHeight !== height) {
-      width = window.innerWidth
-      height = window.innerHeight
-      renderer.setSize(width, height, false)
-      camera.aspect = width / height
+    if (canvas.clientWidth !== width || canvas.clientHeight !== tall) {
+      width = canvas.clientWidth
+      tall = canvas.clientHeight
+      height = tall / (1 + 2 * overscan)
+      renderer.setSize(width, tall, false)
+      camera.aspect = width / tall
+      camera.fov = MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(FOV / 2)) * (tall / height)))
       camera.updateProjectionMatrix()
       // The shadow covers the whole screen and no more, so its detail stays fine.
-      const halfHeight = CAMERA_Z * Math.tan(MathUtils.degToRad(FOV / 2)) * 1.15
+      const halfHeight = CAMERA_Z * Math.tan(MathUtils.degToRad(camera.fov / 2)) * 1.15
       const halfWidth = halfHeight * camera.aspect
       Object.assign(shadow.camera, { left: -halfWidth, right: halfWidth, top: halfHeight, bottom: -halfHeight, near: 1, far: 30 })
       shadow.camera.updateProjectionMatrix()
     }
 
     const worldPerPx = (2 * CAMERA_Z * Math.tan(MathUtils.degToRad(FOV / 2))) / height
-    let isDrawing = false
+    const canvasTop = isInPage ? Math.round(window.scrollY - overscan * height) : 0
+    const middle = tall / 2 + (isInPage ? canvasTop - window.scrollY : 0) // of the canvas, on the screen
+    let isDrawing = debut !== undefined
+    if (debut) {
+      debut.pivot.position.set(0, 0, 0)
+      debut.pivot.scale.setScalar(1e-4)
+      debut.pivot.visible = true
+    }
     for (const [el, a] of anchors) {
-      if (!a.pivot.visible) continue
+      if (!a.pivot.visible || !a.isPrepared) continue
       isDrawing = true
       a.shown = isReduced ? 1 : Math.min(1, a.shown + dt * 2.5)
       const r = el.getBoundingClientRect()
@@ -184,7 +266,7 @@ export function createWorld(canvas: HTMLCanvasElement, isReduced: boolean) {
 
       a.pivot.position.set(
         (r.left + r.width / 2 - width / 2) * worldPerPx,
-        -(cy - height / 2) * worldPerPx + Math.sin(t * 0.9 + a.seed) * size * 0.08,
+        -(cy - middle) * worldPerPx + Math.sin(t * 0.9 + a.seed) * size * 0.08,
         0,
       )
       a.pivot.scale.setScalar(size * (0.35 + 0.65 * enter) * MathUtils.smoothstep(a.shown, 0, 1))
@@ -202,19 +284,31 @@ export function createWorld(canvas: HTMLCanvasElement, isReduced: boolean) {
       a.model.update?.(dt, t, p, r.width / r.height)
     }
     // Draw while anything is on screen, plus one frame to clear the last model away.
-    if (isDrawing || wasDrawing) renderer.render(scene, camera)
+    if (isDrawing || wasDrawing) {
+      if (isInPage) canvas.style.transform = `translate3d(0, ${canvasTop}px, 0)`
+      renderer.render(scene, camera)
+    }
     wasDrawing = isDrawing
+    if (debut) {
+      debut.pivot.visible = false
+      debut.done()
+    }
   }
-  raf = requestAnimationFrame(frame)
+  // On the same clock as the scrolling and after it, so models and page always move in the same frame.
+  gsap.ticker.add(frame)
 
   return {
+    /** Settles once every model is made. */
+    ready,
     dispose() {
-      cancelAnimationFrame(raf)
+      gsap.ticker.remove(frame)
+      stopPace()
+      scroll.stop()
       mutations.disconnect()
       observer.disconnect()
       approach.disconnect()
       window.removeEventListener('pointermove', onPointer)
-      for (const a of anchors.values()) a.model.dispose()
+      for (const made of [...anchors.values(), ...stock.values()]) made.model.dispose()
       studio.dispose()
       renderer.dispose()
     },

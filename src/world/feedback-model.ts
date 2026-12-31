@@ -1,8 +1,7 @@
 // Sentiment Pro: the feedback terminal shops put by the door, its smiley buttons pressed by one customer after another.
 import { CylinderGeometry, MeshStandardMaterial, SphereGeometry, TorusGeometry } from 'three'
-import { clamp01, enamel, glass, matte, metal, print, sheet, slab, workshop, type Model } from './kit'
+import { clamp01, enamel, glass, matte, metal, print, sheet, slab, workshop, type Model, SANS } from './kit'
 
-const SANS = '"Geist Variable", system-ui, sans-serif'
 /** Colour of each button, and how far its mouth curves: 1 is a full smile, -1 the reverse. */
 const MOODS: [string, number][] = [['#16a05a', 1], ['#8cc63f', 0.55], ['#f5a623', 0], ['#e2483d', -0.7]]
 /** The buttons customers press, in turn. */

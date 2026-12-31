@@ -5,7 +5,7 @@ import {
   type Object3D,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { enamel, fuse, glow, matte, metal, print, sheet, slab, workshop, type Model } from './kit'
+import { enamel, fuse, glow, matte, metal, print, sheet, slab, workshop, type Model, SANS } from './kit'
 
 const SCALE = 0.2
 const HALF_LENGTH = 5, HALF_WIDTH = 1.25, FRONT_RADIUS = 0.5, REAR_RADIUS = 0.42
@@ -176,7 +176,7 @@ function bodywork() {
       ctx.save()
       ctx.translate(s * px, (EAVES - y) * py)
       ctx.scale(px / py, 1)
-      ctx.font = `700 ${size * py}px "Geist Variable", system-ui, sans-serif`
+      ctx.font = `700 ${size * py}px ${SANS}`
       ctx.fillStyle = color
       ctx.fillText(text, 0, 0)
       ctx.restore()
@@ -189,7 +189,7 @@ function bodywork() {
 /** The route in amber LEDs. */
 const routeBoard = () => print(768, 128, (ctx) => {
   ctx.fillStyle = '#ffb02e'
-  ctx.font = '700 92px "Geist Variable", system-ui, sans-serif'
+  ctx.font = `700 92px ${SANS}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillText('104  BELAGAVI', 384, 70)
@@ -268,7 +268,7 @@ export function bus(): Model {
     ctx.fillStyle = '#f4c21a'
     ctx.fillRect(0, 0, 512, 112)
     ctx.fillStyle = '#111'
-    ctx.font = '700 78px "Geist Variable", system-ui, sans-serif'
+    ctx.font = `700 78px ${SANS}`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText('KA 22 F 4012', 256, 60)
@@ -300,11 +300,16 @@ export function bus(): Model {
   // ---- inside: floor, seats, rails and the driver's place
   part(new RoundedBoxGeometry(9.3, 0.14, 2.2, 2, 0.05), rubber, [-0.1, 0.42, 0])
   const fabric = matte(0x24539c), shellGrey = matte(0x59616d)
+  // One set of shapes for every seat and rail.
+  const cushion = new RoundedBoxGeometry(0.46, 0.12, 0.44, 2, 0.05)
+  const back = new RoundedBoxGeometry(0.11, 0.78, 0.44, 2, 0.05).rotateZ(0.14)
+  const panel = new RoundedBoxGeometry(0.03, 0.7, 0.4, 1, 0.015).rotateZ(0.14)
+  const foot = new RoundedBoxGeometry(0.3, 0.5, 0.3, 1, 0.03)
   const seat = (x: number, z: number) => {
-    part(new RoundedBoxGeometry(0.46, 0.12, 0.44, 3, 0.05), fabric, [x, 1.0, z])
-    part(new RoundedBoxGeometry(0.11, 0.78, 0.44, 3, 0.05).rotateZ(0.14), fabric, [x - 0.27, 1.4, z])
-    part(new RoundedBoxGeometry(0.03, 0.7, 0.4, 2, 0.015).rotateZ(0.14), shellGrey, [x - 0.34, 1.38, z])
-    part(new RoundedBoxGeometry(0.3, 0.5, 0.3, 1, 0.03), shellGrey, [x, 0.72, z])
+    part(cushion, fabric, [x, 1.0, z])
+    part(back, fabric, [x - 0.27, 1.4, z])
+    part(panel, shellGrey, [x - 0.34, 1.38, z])
+    part(foot, shellGrey, [x, 0.72, z])
   }
   for (let i = 0; i < 9; i++) for (const z of [-0.95, -0.48, 0.48, 0.95]) seat(-4.1 + i * 0.8, z)
   seat(3.55, 0.62)

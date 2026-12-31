@@ -48,6 +48,29 @@ export function lightStudio(renderer: WebGLRenderer, scene: Scene) {
   return { key, dispose: () => target.dispose() }
 }
 
+const SLOW_MS = 20
+const SAMPLE = 50
+let sampled = 0
+let sampleTime = 0
+let slowness = 0
+const paceListeners = new Set<(slowness: number) => void>()
+/** Calls back with 1, 2, 3 when the device can't keep up, so each layer can draw a little less. */
+export function onSlow(listener: (slowness: number) => void) {
+  paceListeners.add(listener)
+  return () => { paceListeners.delete(listener) }
+}
+/** Give it the time of every frame that did no loading work. */
+export function countFrame(ms: number) {
+  if (ms > 200 || slowness === 3) return // a hidden tab, or nothing left to lower
+  sampleTime += ms
+  if (++sampled < SAMPLE) return
+  if (sampleTime / sampled > SLOW_MS) {
+    slowness++
+    paceListeners.forEach((listener) => listener(slowness))
+  }
+  sampled = sampleTime = 0
+}
+
 let lastJob: Promise<unknown> = Promise.resolve()
 /**
  * Compiles an object's shaders ahead of its first draw, without holding up the page.

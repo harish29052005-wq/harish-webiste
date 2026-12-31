@@ -41,16 +41,10 @@ export function Portrait({ photo }: { photo: string | null }) {
         portrait.dispose()
       }
     }
-    // Downloaded when the section is about a screen away.
-    const near = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
-      near.disconnect()
-      start().catch((e: unknown) => console.warn('3D portrait unavailable:', e))
-    }, { rootMargin: '100%' })
-    near.observe(el)
+    // Made at once, behind the opening, so nothing is left to do when the reader scrolls here.
+    start().catch((e: unknown) => console.warn('3D portrait unavailable:', e))
     return () => {
       isGone = true
-      near.disconnect()
       stop()
     }
   }, [])

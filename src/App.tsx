@@ -15,7 +15,11 @@ import { Focus } from '@/sections/focus/focus'
 import { Hero } from '@/sections/hero/hero'
 import { Projects } from '@/sections/projects/projects'
 import { Skills } from '@/sections/skills/skills'
+import { fetchWorld } from '@/world/fetch-world'
 import { Backdrop, ModelAnchor, WorldCanvas } from '@/world/world-canvas'
+
+/** The opening holds the finished name this much longer, at most, while the 3D models are made. */
+const MAKING_LIMIT_MS = 2200
 
 function App() {
   const { lang } = useI18n()
@@ -27,9 +31,29 @@ function App() {
   const isIntroDone = intro === 'leaving' || intro === 'over'
   const isPageShown = page !== null && isIntroDone
   const onIntroWritten = useCallback(() => setIntro('written'), [])
+  const [isMade, setIsMade] = useState(false)
+  const onMade = useCallback(() => setIsMade(true), [])
   const onIntroLeave = useCallback(() => setIntro('leaving'), [])
 
   useEffect(() => startSmoothScroll(), [])
+  useEffect(() => { fetchWorld().catch(() => {}) }, [])
+  useEffect(() => {
+    if (intro !== 'written') return
+    const timer = setTimeout(onMade, MAKING_LIMIT_MS)
+    return () => clearTimeout(timer)
+  }, [intro, onMade])
+
+  // Pictures wait until the first screen is settled, then all load before the reader reaches them.
+  useEffect(() => {
+    if (!isPageShown) return
+    const timer = setTimeout(() => {
+      document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => {
+        img.loading = 'eager'
+        img.decode().catch(() => {})
+      })
+    }, 1500)
+    return () => clearTimeout(timer)
+  }, [page, isPageShown])
 
   // Panels catch the light under the cursor (see .panel in index.css).
   useEffect(() => {
@@ -89,8 +113,8 @@ function App() {
 
   return (
     <>
-      {intro !== 'over' && <Intro isReady={page !== null} onWritten={onIntroWritten} onLeave={onIntroLeave} onEnd={() => setIntro('over')} />}
-      {intro !== 'writing' && <><Backdrop /><WorldCanvas /></>}
+      {intro !== 'over' && <Intro isReady={page !== null && isMade} onWritten={onIntroWritten} onLeave={onIntroLeave} onEnd={() => setIntro('over')} />}
+      {intro !== 'writing' && <><Backdrop /><WorldCanvas onReady={onMade} /></>}
       {isPageShown && <Page data={page.data} lang={page.lang} />}
     </>
   )

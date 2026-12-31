@@ -8,7 +8,7 @@
 .award { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: 1rem; padding: 1.1rem; }
 .award__model { width: 100%; aspect-ratio: 4 / 5; }
 .award__text { min-width: 0; overflow-wrap: anywhere; }
-.award__rank { color: var(--amber); font: 700 var(--step-1) / 1.1 var(--display); letter-spacing: -0.03em; }
+.award__rank { color: var(--amber); font: 700 semi-expanded var(--step-1) / 1.1 var(--display); letter-spacing: -0.03em; }
 .award__name { margin: 0.6rem 0 0; color: var(--text-strong); font: 600 1.1rem / 1.35 var(--sans); }
 .award__issuer { margin-top: 0.35rem; font-size: 0.95rem; }
 .award__issuer time { display: block; color: var(--text-strong); font-variant-numeric: tabular-nums; }

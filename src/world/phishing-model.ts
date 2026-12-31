@@ -1,9 +1,8 @@
 // Phishing: a scam text, the fake bank page behind its link, and the moment it is blocked.
 import { ExtrudeGeometry, Shape, type CanvasTexture } from 'three'
-import { clamp01, enamel, matte, metal, print, workshop, type Model } from './kit'
+import { clamp01, enamel, matte, metal, print, workshop, type Model, SANS } from './kit'
 import { handset } from './project-models'
 
-const SANS = '"Geist Variable", system-ui, sans-serif'
 const W = 468, H = 1000
 const SCENE = 3.6 // seconds each of the three screens stays up
 

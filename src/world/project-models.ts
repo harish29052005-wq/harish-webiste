@@ -1,8 +1,7 @@
 // Models of what a project does, for the projects that no real-world object stands for.
 import { CanvasTexture, CircleGeometry, Color, CylinderGeometry, ExtrudeGeometry, Group, LatheGeometry, MeshStandardMaterial, Shape, SphereGeometry, TorusGeometry, Vector2 } from 'three'
-import { clamp01, COLORS, glass, glow, matte, metal, MONO, print, sheet, slab, workshop, type Model } from './kit'
+import { clamp01, COLORS, glass, glow, matte, metal, MONO, print, sheet, slab, workshop, type Model, SANS } from './kit'
 
-const SANS = '"Geist Variable", system-ui, sans-serif'
 
 // ------------------------------------------------------------------ File Sharing Hub: one phone sends, the other receives
 const FILES: [string, string, string][] = [['report.pdf', '4.2 MB', '#e2574c'], ['holiday.jpg', '8.1 MB', '#3f9b5f'], ['demo.mp4', '96 MB', '#7a5be0'], ['notes.docx', '1.3 MB', '#2f6fd8']]

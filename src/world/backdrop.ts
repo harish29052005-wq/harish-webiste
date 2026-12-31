@@ -5,13 +5,14 @@ import {
   AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, Fog, Group, PerspectiveCamera, Points, PointsMaterial, Scene,
   Sprite, SpriteMaterial, WebGLRenderer,
 } from 'three'
+import { gsap, watchScroll } from '@/lib/motion'
 import { rack, radar } from './devops-models'
 import { COLORS, type Model } from './kit'
 import { logo } from './logo-models'
 import type { LogoName } from './logo-paths'
 import { database, globe } from './models'
 import { key as accessKey, shield } from './security-models'
-import { lightStudio, prepare } from './studio'
+import { lightStudio, onSlow, prepare } from './studio'
 
 const TOKENS = [
   '</>', '{ }', 'sudo', 'git push', '0x7F', 'SHA-256', 'async', 'SELECT *', '#!/bin/bash', 'TLS 1.3', 'nmap -sV',
@@ -78,17 +79,19 @@ export function createBackdrop(canvas: HTMLCanvasElement) {
   const fleet = new Group()
   scene.add(fleet)
   let builtPages = 0
+  /** Machines still to be made: one per frame, between swipes, so the page never stalls on all of them. */
+  let orders: (() => void)[] = []
   function buildFleet(pages: number) {
     if (Math.abs(pages - builtPages) < 0.5) return
     builtPages = pages
     for (const m of models.splice(1)) m.dispose()
     fleet.clear()
     const count = Math.min(MACHINES.length, Math.ceil(pages * 0.75))
-    const aspect = window.innerWidth / window.innerHeight
+    const aspect = canvas.clientWidth / canvas.clientHeight
     // Machines live in the margins beside the text column (max-width in index.css), at any depth.
     const margin = Math.max(0.09, 1 - COLUMN / window.innerWidth)
     const edgeAt = (z: number) => Math.tan((25 * Math.PI) / 180) * (CAMERA_Z - 8 - z) * aspect
-    for (let k = 0; k < count; k++) {
+    orders = Array.from({ length: count }, (_, k) => () => {
       const side = k % 2 ? 1 : -1
       const r = Math.sin(k * 91.7) * 0.5 + 0.5
       const machine = MACHINES[k](k + 1)
@@ -102,7 +105,7 @@ export function createBackdrop(canvas: HTMLCanvasElement) {
       fleet.add(machine.group)
       // Drawn only once its shaders are compiled, so scrolling to it never waits for the graphics driver.
       prepare(renderer, machine.group, camera, scene).then(() => { machine.group.userData.isPrepared = true }, console.warn)
-    }
+    })
   }
 
   // ------------------------------------------------------------ falling light ("data rain") down the sides
@@ -137,7 +140,7 @@ export function createBackdrop(canvas: HTMLCanvasElement) {
   // ------------------------------------------------------------ loop
   let pointerX = 0, pointerY = 0, smoothX = 0, smoothY = 0
   let scrollY = window.scrollY, smoothScroll = scrollY, lastScroll = scrollY, boost = 0
-  let width = 0, height = 0, raf = 0, last = performance.now()
+  let width = 0, height = 0, last = performance.now()
   const onPointer = (e: PointerEvent) => {
     pointerX = (e.clientX / window.innerWidth) * 2 - 1
     pointerY = (e.clientY / window.innerHeight) * 2 - 1
@@ -145,22 +148,33 @@ export function createBackdrop(canvas: HTMLCanvasElement) {
   const onScroll = () => { scrollY = window.scrollY }
   window.addEventListener('pointermove', onPointer, { passive: true })
   window.addEventListener('scroll', onScroll, { passive: true })
-  const ro = new ResizeObserver(() => buildFleet(document.documentElement.scrollHeight / window.innerHeight))
+  const ro = new ResizeObserver(() => buildFleet(document.documentElement.scrollHeight / canvas.clientHeight)) // the canvas ignores a phone's address bar; the window does not
 
-  function frame(now: number) {
-    raf = requestAnimationFrame(frame)
+  const scroll = watchScroll()
+  // This dim, distant layer never needs more than about 72 pictures a second: on fast screens the rest of
+  // the graphics card's time goes to the page. Slow devices draw it less often, and less finely.
+  let minGap = 11
+  const stopPace = onSlow((slowness) => {
+    if (slowness === 1) renderer.setPixelRatio(1)
+    if (slowness === 2) minGap = 30
+  })
+
+  function frame() {
+    const now = performance.now()
+    if (now - last < minGap) return
+    if (!scroll.isMoving()) orders.shift()?.()
     const dt = Math.min(0.05, (now - last) / 1000)
     last = now
     const t = now / 1000
-    if (window.innerWidth !== width || window.innerHeight !== height) {
-      width = window.innerWidth
-      height = window.innerHeight
+    if (canvas.clientWidth !== width || canvas.clientHeight !== height) {
+      width = canvas.clientWidth
+      height = canvas.clientHeight
       renderer.setSize(width, height, false)
       camera.aspect = width / height
       camera.updateProjectionMatrix()
     }
 
-    smoothScroll += (scrollY - smoothScroll) * 0.12
+    smoothScroll += (scrollY - smoothScroll) * (1 - Math.exp(-dt * 9))
     boost += (Math.abs(scrollY - lastScroll) * 0.2 - boost) * 0.08
     lastScroll = scrollY
     smoothX += (pointerX - smoothX) * 0.05
@@ -204,7 +218,8 @@ export function createBackdrop(canvas: HTMLCanvasElement) {
   const ready = prepare(renderer, scene, camera, scene).catch(console.warn).then(() => {
     if (isDisposed) return
     ro.observe(document.body)
-    frame(performance.now())
+    frame()
+    gsap.ticker.add(frame)
   })
 
   return {
@@ -212,7 +227,9 @@ export function createBackdrop(canvas: HTMLCanvasElement) {
     ready,
     dispose() {
       isDisposed = true
-      cancelAnimationFrame(raf)
+      gsap.ticker.remove(frame)
+      stopPace()
+      scroll.stop()
       ro.disconnect()
       window.removeEventListener('pointermove', onPointer)
       window.removeEventListener('scroll', onScroll)

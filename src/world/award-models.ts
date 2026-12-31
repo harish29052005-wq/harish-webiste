@@ -3,7 +3,7 @@ import { CatmullRomCurve3, CylinderGeometry, ExtrudeGeometry, Group, Shape, Sphe
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { enamel, matte, metal, print, sheet, workshop, type Model } from './kit'
 
-const DISPLAY = '"Unbounded Variable", system-ui, sans-serif'
+const DISPLAY = '"Mona Sans Variable", system-ui, sans-serif'
 
 /** Woven ribbon: coloured bands with a fine thread running across them. */
 const weave = (bands: [string, number][]) => print(128, 512, (ctx) => {

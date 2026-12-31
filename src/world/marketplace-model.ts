@@ -1,9 +1,8 @@
 // TradeLink: goods on a pallet, and the reverse auction for them running live on a tablet.
 import { BoxGeometry, MeshStandardMaterial } from 'three'
-import { clamp01, glass, matte, metal, print, seeded, sheet, slab, workshop, type Model } from './kit'
+import { clamp01, glass, matte, metal, print, seeded, sheet, slab, workshop, type Model, SANS } from './kit'
 import { scan } from './scans'
 
-const SANS = '"Geist Variable", system-ui, sans-serif'
 const SUPPLIERS = ['Supplier A', 'Supplier B', 'Supplier C']
 /** Who undercuts whom, and with what price. The auction restarts after the last bid. */
 const BIDS: [number, number][] = [[0, 58200], [1, 57400], [2, 56900], [0, 56100], [2, 55300], [1, 54800], [0, 54100]]

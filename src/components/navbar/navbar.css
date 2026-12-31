@@ -13,9 +13,8 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  /* Nearly solid: blurring a moving 3D scene on every frame is what phones do slowest. */
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
   box-shadow: 0 1px 0 var(--border);
   opacity: 0;
   transition: opacity 0.3s;
@@ -46,9 +45,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--display);
+  font-stretch: semi-expanded;
   font-weight: 600;
   font-size: clamp(0.9rem, 3.6vw, 1.02rem);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   color: var(--text-h);
   text-decoration: none;
 }

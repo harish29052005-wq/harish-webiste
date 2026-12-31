@@ -1,5 +1,6 @@
-@import '@fontsource-variable/unbounded/wght.css';
-@import '@fontsource-variable/geist/wght.css';
+@import '@fontsource-variable/mona-sans/wdth.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+@import '@fontsource-variable/geist/wght.css'; /* Russian only: the two above have no Cyrillic */
 @import '@fontsource-variable/geist-mono/wght.css';
 
 /* Deep navy "network" theme: electric-blue signal lines for 3D, one amber accent for actions. */
@@ -15,8 +16,9 @@
   --green: #5ef08f;
   --amber-soft: rgba(242, 178, 92, 0.14);
 
-  --display: 'Unbounded Variable', 'Unbounded', system-ui, sans-serif;
-  --sans: 'Geist Variable', 'Geist', system-ui, sans-serif;
+  /* Headings: Mona Sans, always set semi-expanded. Text: Plus Jakarta Sans. Code: Geist Mono. */
+  --display: 'Mona Sans Variable', 'Geist Variable', system-ui, sans-serif;
+  --sans: 'Plus Jakarta Sans Variable', 'Geist Variable', system-ui, sans-serif;
   --mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
 
   /* Modular scale, ratio 1.333 (perfect fourth) */
@@ -24,9 +26,9 @@
   --step-0: 1.0625rem;
   --step-1: 1.33rem;
   --step-2: 1.78rem;
-  --step-3: clamp(1.6rem, 1.1rem + 2vw, 2.4rem);
-  --step-4: clamp(1.9rem, 1rem + 3.6vw, 3.6rem);
-  --step-hero: clamp(2.3rem, 0.4rem + 7.6vw, 7.6rem);
+  --step-3: clamp(1.75rem, 1.2rem + 2.1vw, 2.6rem);
+  --step-4: clamp(2.15rem, 1.15rem + 4vw, 4rem);
+  --step-hero: clamp(2.3rem, 0.5rem + 9.2vw, 4.6rem);
 
   --nav-height: 4.5rem;
   --max-width: 1240px;
@@ -47,7 +49,10 @@
   color-scheme: dark;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  word-spacing: 0.04em;
 }
+
+@media (min-width: 900px) { :root { --step-hero: clamp(4.6rem, 0.5rem + 7.6vw, 7.8rem); } }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -58,14 +63,15 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: clip; }
 
-body { margin: 0; overflow-x: clip; }
+body { position: relative; margin: 0; overflow-x: clip; }
 
 h1, h2, h3 {
   margin: 0;
   font-family: var(--display);
+  font-stretch: semi-expanded;
   color: var(--text-strong);
   font-weight: 600;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.022em;
   line-height: 1.08;
 }
 

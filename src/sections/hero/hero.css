@@ -32,7 +32,7 @@
 .hero__line--greeting {
   font-size: clamp(2.3rem, 1rem + 5.4vw, 5.6rem);
   font-weight: 700;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.03em;
   line-height: 1.02;
 }
 @media (max-width: 400px) { .hero__line--greeting { font-size: 9.2vw; } }
@@ -41,7 +41,7 @@
   margin-top: 0.15em;
   font-size: clamp(1.6rem, 0.8rem + 3.6vw, 3.9rem);
   font-weight: 400;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.025em;
   line-height: 1.05;
   color: var(--amber);
 }
@@ -54,7 +54,8 @@
   margin-top: clamp(1.1rem, 2.8vh, 2rem);
 }
 
-.hero__actions .button:not(.button--primary) { background: rgba(11, 24, 51, 0.55); backdrop-filter: blur(8px); }
+.hero__actions .button:not(.button--primary) { background: rgba(11, 24, 51, 0.72); }
+@media (min-width: 900px) { .hero__actions .button:not(.button--primary) { background: rgba(11, 24, 51, 0.55); backdrop-filter: blur(8px); } }
 
 /* Portrait rises out of the globe at the bottom of the screen, with the tool stack orbiting it. */
 .hero__stage {

@@ -10,6 +10,8 @@ export const COLORS = {
   navy: 0x050b1a, surface: 0x0b1833, panel: 0x16305f, green: 0x7ee0a1,
   signal: 0x4d8dff, amber: 0xf2b25c, ice: 0xeaf1ff, steel: 0xc3cad6, gold: 0xf0b24a, dark: 0x171c26, red: 0xd8433f,
 }
+/** The page's own fonts, for writing on models. */
+export const SANS = '"Plus Jakarta Sans Variable", system-ui, sans-serif'
 export const MONO = '"Geist Mono Variable", ui-monospace, monospace'
 
 export interface Model {
@@ -82,6 +84,8 @@ export const glow = (color: number, intensity = 1.8) =>
   new MeshStandardMaterial({ color, emissive: new Color(color), emissiveIntensity: intensity, roughness: 0.35 })
 
 // ------------------------------------------------------------------ shapes
+/** Phones show models small: fewer facets look the same and build in a fraction of the time. */
+const isSmall = window.matchMedia('(max-width: 899px)').matches
 export function roundedRect(width: number, height: number, radius: number) {
   const x = width / 2, y = height / 2, r = radius
   const shape = new Shape()
@@ -103,7 +107,7 @@ export function sheet(width: number, height: number, radius: number) {
 export function slab(width: number, height: number, depth: number, radius: number, bevel = 0.012) {
   const body = Math.max(0.001, depth - bevel * 2)
   return new ExtrudeGeometry(roundedRect(width - bevel * 2, height - bevel * 2, radius), {
-    depth: body, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 14,
+    depth: body, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: isSmall ? 2 : 4, curveSegments: isSmall ? 6 : 14,
   }).translate(0, 0, -body / 2)
 }
 

@@ -1,9 +1,8 @@
 // The internship: a desk with the CRM on screen, lit by its lamp.
 import { BoxGeometry, CylinderGeometry, InstancedMesh, LatheGeometry, Matrix4, MeshStandardMaterial, TorusGeometry, Vector2, type Mesh } from 'three'
-import { clamp01, enamel, glass, matte, metal, print, sheet, slab, workshop, type Model } from './kit'
+import { clamp01, enamel, glass, matte, metal, print, sheet, slab, workshop, type Model, SANS } from './kit'
 import { eachMesh, scan } from './scans'
 
-const SANS = '"Geist Variable", system-ui, sans-serif'
 const STAGES: [string, string, number][] = [['New', '#4d8dff', 3], ['In talks', '#f2b25c', 2], ['Won', '#5fdc93', 2]]
 const COLUMN = 368
 const TOP = 0.79 // height of the desk top, in metres
