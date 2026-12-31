@@ -10,7 +10,6 @@ export interface Profile {
   location: string | null
   email: string | null
   phone: string | null
-  isOpenToWork: boolean
   avatar: string | null
   avatarAlt: string | null
 }

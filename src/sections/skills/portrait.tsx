@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Picture } from '@/components/handoff/handoff'
 import { prefersReducedMotion, runWhileVisible } from '@/lib/motion'
 
 /** The 3D bust at the heart of the sphere. The photo stands in until it is ready, or if 3D is unavailable. */
@@ -56,7 +57,7 @@ export function Portrait({ photo }: { photo: string | null }) {
 
   return (
     <>
-      {photo && !isReady && <img src={photo} alt="" draggable={false} />}
+      {photo && <span className="sphere__photo" data-gone={isReady}><Picture src={photo} draggable={false} /></span>}
       <canvas ref={canvas} className="sphere__portrait" data-ready={isReady} />
     </>
   )

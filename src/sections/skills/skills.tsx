@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { useI18n } from '@/i18n/i18n'
 import { gsap, prefersReducedMotion } from '@/lib/motion'
 import type { Portfolio } from '@/lib/types'
+import { useGlide } from '@/lib/use-glide'
 import { SkillSphere } from './skill-sphere'
 import './skills.css'
 
@@ -22,6 +23,8 @@ export function Skills({ data }: { data: Portfolio }) {
   const root = useRef<HTMLElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const shownTab = useRef(0)
+  const tabs = useRef<HTMLDivElement>(null)
+  useGlide(tabs, '[aria-pressed="true"]', String(active))
   const more = useRef<HTMLButtonElement>(null)
 
   // Switching groups flips the panel's chips over in 3D, one after another.
@@ -72,7 +75,6 @@ export function Skills({ data }: { data: Portfolio }) {
         <div className="skills__head">
           <p className="path">~/skills</p>
           <h2 id="skills-title" className="section__title">{t('expertiseTitle')}</h2>
-          <p className="section__lede">{t('expertiseLede')}</p>
         </div>
 
         <div className="skills__layout">
@@ -81,7 +83,7 @@ export function Skills({ data }: { data: Portfolio }) {
           </div>
 
           <div className="skills__side">
-            <div className="skills__groups" role="group" aria-label={t('skillGroups')}>
+            <div ref={tabs} className="skills__groups" role="group" aria-label={t('skillGroups')}>
               {categories.map((c, i) => (
                 <button
                   key={c.slug}

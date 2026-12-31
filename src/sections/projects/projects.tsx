@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Frame, Picture } from '@/components/handoff/handoff'
 import { useI18n } from '@/i18n/i18n'
 import type { UiKey } from '@/i18n/ui-strings'
 import { gsap, prefersReducedMotion, scrollToId, setScrollLocked } from '@/lib/motion'
@@ -96,7 +97,7 @@ export function Projects({ data }: { data: Portfolio }) {
                 {screenOf(p) && (
                   <span className="scene__screen">
                     {ASSEMBLIES[p.slug] && <ScreenTiles src={screenOf(p)} cols={ASSEMBLIES[p.slug].cols} rows={ASSEMBLIES[p.slug].rows} />}
-                    <span className="scene__picture"><img src={screenOf(p)} alt="" loading="lazy" /></span>
+                    <span className="scene__picture"><Picture src={screenOf(p)} loading="lazy" /></span>
                   </span>
                 )}
                 {MODEL[p.slug] && <ModelAnchor type={MODEL[p.slug]!} seed={i + 1} className="scene__model" />}
@@ -131,6 +132,18 @@ function ProjectInfo({ project, onOpen }: { project: Project; onOpen: (from?: DO
   )
 }
 
+/** Where the dialog sits when it is still the picture on the page. */
+function placeOf(picture: DOMRect | undefined, panel: HTMLElement) {
+  if (!picture) return { y: 80, scale: 0.92, rotateX: -24 }
+  const box = panel.getBoundingClientRect()
+  return {
+    x: picture.left + picture.width / 2 - (box.left + box.width / 2),
+    y: picture.top - box.top,
+    scale: picture.width / box.width,
+    rotateY: picture.left > box.left + box.width / 2 ? -28 : 28,
+  }
+}
+
 function ProjectDialog({ project, from, onClose }: { project: Project; from?: DOMRect; onClose: () => void }) {
   const { t } = useI18n()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -145,11 +158,7 @@ function ProjectDialog({ project, from, onClose }: { project: Project; from?: DO
       if (prefersReducedMotion()) return
       // The dialog grows out of the picture that was clicked.
       const panel = d.querySelector<HTMLElement>('.project-dialog__panel')!
-      const to = panel.getBoundingClientRect()
-      const start = from
-        ? { x: from.left + from.width / 2 - (to.left + to.width / 2), y: from.top - to.top, scale: from.width / to.width, rotateY: from.left > to.left + to.width / 2 ? -28 : 28 }
-        : { y: 80, scale: 0.92, rotateX: -24 }
-      gsap.fromTo(panel, { ...start, opacity: 0 }, { x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0, opacity: 1, duration: 0.9, ease: 'expo.out' })
+      gsap.fromTo(panel, { ...placeOf(from, panel), opacity: 0 }, { x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0, opacity: 1, duration: 0.9, ease: 'expo.out' })
       gsap.from(panel.querySelectorAll('.project-dialog__body > *'), { y: 26, opacity: 0, duration: 0.6, stagger: 0.06, delay: 0.2, ease: 'power2.out' })
     }, d)
     return () => {
@@ -161,9 +170,13 @@ function ProjectDialog({ project, from, onClose }: { project: Project; from?: DO
   const close = () => {
     const d = dialog.current
     if (!d || prefersReducedMotion()) return onClose()
-    gsap.to(d.querySelector('.project-dialog__panel'), {
-      rotateX: 18, y: 60, opacity: 0, duration: 0.35, ease: 'power2.in', onComplete: onClose,
-    })
+    // It goes back into the picture it came from.
+    d.dataset.closing = 'true'
+    d.scrollTop = 0
+    const panel = d.querySelector<HTMLElement>('.project-dialog__panel')!
+    gsap.killTweensOf(panel)
+    gsap.set(panel, { x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0 })
+    gsap.to(panel, { ...placeOf(from, panel), opacity: 0, duration: 0.45, ease: 'power3.in', onComplete: onClose })
   }
 
   return (
@@ -182,7 +195,7 @@ function ProjectDialog({ project, from, onClose }: { project: Project; from?: DO
 
         {vid ? (
           <div className="project-dialog__video">
-            <iframe
+            <Frame
               src={`https://www.youtube-nocookie.com/embed/${vid}?rel=0`}
               title={`${project.title} ${t('demoVideo')}`}
               allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
@@ -190,7 +203,7 @@ function ProjectDialog({ project, from, onClose }: { project: Project; from?: DO
             />
           </div>
         ) : project.cover ? (
-          <img className="project-dialog__cover" src={project.cover} alt="" />
+          <Picture className="project-dialog__cover" src={project.cover} />
         ) : null}
 
         <div className="project-dialog__body">

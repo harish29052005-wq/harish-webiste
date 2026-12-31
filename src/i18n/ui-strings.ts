@@ -12,7 +12,7 @@ export const UI = {
   aboutStatement: 'Building real software for real people, from secure backends to live cloud infrastructure.',
   viewResume: 'View resume',
 
-  expertiseTitle: 'Systems, security and craft', expertiseLede: 'Pick a group to see the tools I use for it.',
+  expertiseTitle: 'Systems, security and craft',
   tools: 'tools',
   allRepos: 'All repositories', openProject: 'Open project',
 
@@ -52,9 +52,9 @@ export const UI = {
   educationTitle: 'From school to engineering', ongoing: '(in progress)',
 
   contactTitle: "Let's build the next one together",
-  contactOpen: 'Open to internships, freelance work and collaborations.',
 
-  copied: 'Copied', emailCopied: 'Email address copied', resumePdf: 'Resume (PDF)',
+
+  copied: 'Copied', emailCopied: 'Email address copied', resume: 'Resume',
 } as const
 
 export type UiKey = keyof typeof UI

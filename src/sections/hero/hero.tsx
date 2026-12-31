@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef } from 'react'
+import { Picture } from '@/components/handoff/handoff'
 import { useI18n } from '@/i18n/i18n'
 import { emailLink } from '@/lib/email-link'
 import { gsap, prefersReducedMotion, scrollToId } from '@/lib/motion'
@@ -32,11 +33,11 @@ export function Hero({ data }: { data: Portfolio }) {
         .from('.hero__reveal', { y: 24, opacity: 0, duration: 1, stagger: 0.1 }, '-=0.9')
         .from('.hero__portrait', { yPercent: 30, rotateX: 30, scale: 0.85, opacity: 0, duration: 1.6 }, '-=1')
 
-      // Scroll: the greeting tilts back into the screen and the portrait sinks into the globe.
+      // Scroll: the greeting tilts back into the screen and the portrait lifts off, clear of the section's edge.
       gsap.timeline({ scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: 0.6 } })
         .to('.hero__title', { yPercent: -60, rotateX: 45, z: -200, opacity: 0, ease: 'none' }, 0)
         .to('.hero__actions', { yPercent: -80, opacity: 0, ease: 'none' }, 0)
-        .to('.hero__portrait', { yPercent: 18, scale: 0.9, rotateX: 20, ease: 'none' }, 0)
+        .to('.hero__portrait', { yPercent: -14, scale: 0.94, rotateX: 12, ease: 'none' }, 0)
     }, el)
     return () => ctx.revert()
   }, [])
@@ -57,7 +58,6 @@ export function Hero({ data }: { data: Portfolio }) {
   return (
     <section id="home" ref={root} className="hero" aria-labelledby="hero-title">
       <div className="hero__content">
-        {profile.isOpenToWork && <p className="hero__open hero__reveal">{t('contactOpen')}</p>}
         <h1 id="hero-title" className="hero__title">
           <span className="visually-hidden">{`${t('heroGreeting')} ${firstName}. ${profile.headline ?? ''}`}</span>
           {line(`${t('heroGreeting')} ${firstName}.`, 'hero__line--greeting')}
@@ -74,7 +74,7 @@ export function Hero({ data }: { data: Portfolio }) {
       <div className="hero__stage">
         {portrait && (
           <div className={`hero__portrait${data.images.hero ? ' hero__portrait--cutout' : ''}`}>
-            <img src={portrait.url} alt={portrait.alt} fetchPriority="high" />
+            <Picture src={portrait.url} alt={portrait.alt} fetchPriority="high" />
           </div>
         )}
         <StackOrbit skills={stack} />

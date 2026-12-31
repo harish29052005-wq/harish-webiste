@@ -1,23 +1,15 @@
 // Models built around a photoreal mesh from public/models (sources in CREDITS.txt there).
-import { CylinderGeometry, Mesh, MeshStandardMaterial, PlaneGeometry, type MeshPhysicalMaterial, type Object3D } from 'three'
+import { CylinderGeometry, Mesh, MeshStandardMaterial, PlaneGeometry, type MeshPhysicalMaterial } from 'three'
 import { enamel, glass, MONO, print, tracker, workshop, type Model } from './kit'
 import { eachMesh, scan } from './scans'
 
 const materialOf = (mesh: Mesh) => mesh.material as MeshStandardMaterial
-const polish = (roughness: number, metalness: number, tint = 0xffffff) => (root: Object3D) =>
-  eachMesh(root, (mesh) => { Object.assign(materialOf(mesh), { roughness, metalness }).color.set(tint) })
 
 export const hacker = (): Model => {
   const model = scan('hacker', { size: 1.24, turn: [0, -Math.PI / 2, 0] })
   const { group } = model
   // Breathing, and now and then a glance up from the screen.
   return { ...model, update: (_, t) => { group.scale.y = 1 + Math.sin(t * 1.5) * 0.006; group.rotation.x = Math.sin(t * 0.5) * 0.025 } }
-}
-
-
-export const bus = (): Model => {
-  const model = scan('bus', { size: 1.12, turn: [0.16, -2.3, 0], onLoad: polish(0.38, 0.1) })
-  return { ...model, update: (_, t) => { model.group.position.y = Math.abs(Math.sin(t * 6)) * 0.006 } }
 }
 
 /** The Linux logo as a solid: its painted parts keep their paint, every part gets its own finish. */

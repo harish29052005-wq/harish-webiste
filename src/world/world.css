@@ -10,7 +10,25 @@
 .model-anchor {
   pointer-events: none;
   aspect-ratio: 1;
+  display: grid;
+  place-items: center;
 }
+
+/* A slowly turning ring holds the model's place, then opens up and is gone as the model grows out of it. */
+.model-anchor::before {
+  content: '';
+  height: 46%;
+  aspect-ratio: 1;
+  border: 2px solid rgba(120, 160, 255, 0.22);
+  border-top-color: var(--signal);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(77, 141, 255, 0.22), transparent 68%);
+  opacity: 0;
+  scale: 1.7;
+  transition: opacity 0.6s ease-out, scale 0.8s var(--ease-out);
+}
+.model-anchor[data-state='loading']::before { opacity: 1; scale: 1; animation: model-wait 1.4s linear infinite; }
+@keyframes model-wait { to { rotate: 1turn; } }
 
 .backdrop {
   position: fixed;
@@ -29,3 +47,4 @@ main { position: relative; z-index: 1; }
 
 /* Carousels fill whatever width they get. */
 .model-wide { width: min(100% - 2 * var(--gutter), 1080px); height: clamp(230px, 30vw, 400px); aspect-ratio: auto; margin: 0 auto; }
+.model-wide--spread { width: min(100% - 2 * var(--gutter), var(--max-width)); height: clamp(200px, 24vw, 310px); }

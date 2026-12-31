@@ -12,4 +12,4 @@ All logos are trademarks of their owners.
 tux: built for this site from the outlines of the official logo, Tux, the Linux mascot, created by Larry Ewing
 (lewing@isc.tamu.edu) with The GIMP.
 
-Generated for this site: bus, hacker, harish, cloud-back, cloud-front
+Generated for this site: hacker, harish, cloud-back, cloud-front

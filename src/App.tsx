@@ -100,12 +100,13 @@ function Page({ data, lang }: { data: Portfolio; lang: string }) {
   return (
     <>
       <Mood lang={lang} />
-      <Navbar name={data.profile.fullName} avatar={data.profile.avatar} />
+      <Navbar name={data.profile.fullName} avatar={data.profile.avatar} pageLang={lang} />
       <main key={lang}>
         <Hero data={data} />
         <About data={data} />
         <ModelAnchor type="distros" className="model-wide" />
         <Skills data={data} />
+        <ModelAnchor type="languages" className="model-wide model-wide--spread" />
         <Projects data={data} />
         <Experience data={data} />
         <Achievements data={data} />

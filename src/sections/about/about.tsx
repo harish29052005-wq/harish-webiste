@@ -58,8 +58,6 @@ export function About({ data }: { data: Portfolio }) {
             ))}
           </dl>
         )}
-
-        <ModelAnchor type="languages" className="about__languages" />
       </div>
     </section>
   )

@@ -9,14 +9,16 @@ export { gsap, ScrollTrigger }
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 let lenis: Lenis | null = null
+/** Jumps to a section: a gentle start, a long soft landing, the same time however far it is. */
+const GLIDE = { duration: 1.7, easing: (x: number) => (x < 0.5 ? 8 * x ** 4 : 1 - (2 - 2 * x) ** 4 / 2) }
 
 /** Smooth scrolling driven by GSAP's ticker so ScrollTrigger and Lenis share one clock. */
 export function startSmoothScroll() {
   if (lenis || prefersReducedMotion()) return () => {}
   lenis = new Lenis({
-    lerp: 0.055, // a slow, weighty glide that still answers every notch
-    wheelMultiplier: 0.75, // each notch travels a little less, so sections pass calmly
-    anchors: true, // CSS scroll-padding / scroll-margin already allow for the navbar
+    lerp: 0.042, // a slow, weighty glide that still answers every notch
+    wheelMultiplier: 0.55, // each notch travels about half as far, so sections pass calmly
+    anchors: GLIDE, // CSS scroll-padding / scroll-margin already allow for the navbar
     autoRaf: false,
   })
   lenis.on('scroll', ScrollTrigger.update)
@@ -37,7 +39,7 @@ export function scrollToId(id: string) {
     // Measured from the layout: scroll animations may be holding the section tilted or pushed back.
     let top = 0
     for (let el: HTMLElement | null = target; el; el = el.offsetParent as HTMLElement | null) top += el.offsetTop
-    lenis.scrollTo(Math.max(0, top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)))
+    lenis.scrollTo(Math.max(0, top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)), GLIDE)
   }
   else target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
 }

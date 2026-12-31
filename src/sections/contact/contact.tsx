@@ -52,7 +52,6 @@ export function Contact({ data }: { data: Portfolio }) {
           <div className="contact__body">
             <p className="path">~/contact</p>
             <h2 id="contact-title" className="contact__title">{t('contactTitle')}</h2>
-            <p className="contact__lede">{t('contactOpen')}</p>
 
             {profile.email && (
               <div className="contact__actions">
@@ -72,7 +71,7 @@ export function Contact({ data }: { data: Portfolio }) {
               ))}
               {resume?.url && (
                 <li>
-                  <a className="button" href={resume.url} target="_blank" rel="noopener"><LinkIcon name="resume" />{t('resumePdf')}</a>
+                  <a className="button" href={resume.url} target="_blank" rel="noopener"><LinkIcon name="resume" />{t('resume')}</a>
                 </li>
               )}
             </ul>

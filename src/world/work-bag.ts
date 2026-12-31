@@ -30,7 +30,7 @@ function pouch() {
 }
 
 /** A strip of leather of a given thickness, laid along a side-on (y, z) path. `halfWidth` shapes its edges. */
-function strip(path: CatmullRomCurve3, thickness: number, halfWidth: (left: number) => number, x = 0, steps = 48, columns = 10) {
+export function strip(path: CatmullRomCurve3, thickness: number, halfWidth: (left: number) => number, x = 0, steps = 48, columns = 10) {
   const length = path.getLength()
   const points: number[] = [], uvs: number[] = [], index: number[] = []
   const row = (columns + 1) * 2
@@ -71,7 +71,7 @@ function strip(path: CatmullRomCurve3, thickness: number, halfWidth: (left: numb
   return geometry
 }
 
-const sideOn = (points: [number, number][]) => new CatmullRomCurve3(points.map(([y, z]) => new Vector3(0, y, z)), false, 'centripetal')
+export const sideOn = (points: [number, number][]) => new CatmullRomCurve3(points.map(([y, z]) => new Vector3(0, y, z)), false, 'centripetal')
 
 export function bag(): Model {
   const { group, add, sub, track, dispose } = workshop()

@@ -3,11 +3,19 @@ export const LANGUAGES = [
   { code: 'en', name: 'English' },
   { code: 'hi', name: 'हिन्दी' },
   { code: 'kn', name: 'ಕನ್ನಡ' },
+  { code: 'ta', name: 'தமிழ்' },
+  { code: 'te', name: 'తెలుగు' },
+  { code: 'mr', name: 'मराठी' },
   { code: 'es', name: 'Español' },
   { code: 'fr', name: 'Français' },
   { code: 'de', name: 'Deutsch' },
+  { code: 'pt', name: 'Português' },
+  { code: 'ru', name: 'Русский' },
+  { code: 'ms', name: 'Melayu' },
   { code: 'ja', name: '日本語' },
-  { code: 'zh', name: '中文' },
+  { code: 'ko', name: '한국어' },
+  { code: 'zh', name: '简体中文' },
+  { code: 'zh-TW', name: '繁體中文' },
 ] as const
 
 export type LangCode = (typeof LANGUAGES)[number]['code']

@@ -92,6 +92,12 @@ img { display: block; max-width: 100%; }
   margin: 0 auto;
 }
 
+/* Words in some languages are longer than a phone is wide. */
+h1, h2, h3, p, dt { overflow-wrap: anywhere; }
+
+/* Indian scripts join their letters and stack marks above and below the line. */
+:lang(hi, kn, mr, ta, te) :is(h1, h2, h3, .hero__line, .about__statement) { letter-spacing: 0; line-height: 1.25; }
+
 .section__title {
   font-size: var(--step-4);
   max-width: 18ch;
@@ -167,6 +173,14 @@ img { display: block; max-width: 100%; }
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Switching language: the new page opens as a circle from the language button (--switch-at) over the old one. */
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: language-reveal 0.9s cubic-bezier(0.6, 0, 0.2, 1); mix-blend-mode: normal; }
+@keyframes language-reveal {
+  from { clip-path: circle(0 at var(--switch-at, 50% 0)); }
+  to { clip-path: circle(150vmax at var(--switch-at, 50% 0)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

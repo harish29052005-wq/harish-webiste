@@ -4,8 +4,8 @@
   display: grid;
   grid-template-rows: auto 1fr;
   justify-items: center;
-  padding: calc(var(--nav-height) + clamp(2rem, 6vh, 4rem)) var(--gutter) 0;
-  overflow: clip;
+  padding: calc(var(--nav-height) + clamp(1.25rem, 3.5vh, 3rem)) var(--gutter) 0;
+  overflow-x: clip; /* sideways only: the portrait must never be cut at the bottom */
   text-align: center;
 }
 
@@ -24,22 +24,6 @@
   transform-origin: 50% 100%;
   text-shadow: 0 0.05em 0.5em rgba(2, 6, 15, 0.7);
 }
-
-.hero__open {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 1.1rem;
-  padding: 0.45rem 1rem 0.45rem 0.85rem;
-  border: 1px solid rgba(94, 240, 143, 0.3);
-  border-radius: 999px;
-  background: rgba(8, 24, 36, 0.6);
-  color: var(--text-strong);
-  font-size: 0.88rem;
-  line-height: 1.35;
-}
-
-.hero__open::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(94, 240, 143, 0.18); }
 
 .hero__line { display: block; }
 .hero__word { display: inline-block; white-space: nowrap; transform-style: preserve-3d; }
@@ -67,7 +51,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.75rem;
-  margin-top: clamp(1.5rem, 4vh, 2.25rem);
+  margin-top: clamp(1.1rem, 2.8vh, 2rem);
 }
 
 .hero__actions .button:not(.button--primary) { background: rgba(11, 24, 51, 0.55); backdrop-filter: blur(8px); }
@@ -81,7 +65,7 @@
   align-items: center;
   width: 100%;
   max-width: var(--max-width);
-  margin-top: clamp(1rem, 3vh, 2rem);
+  margin-top: clamp(1rem, 2.5vh, 1.5rem);
   perspective: 1000px;
 }
 
@@ -89,16 +73,16 @@
   position: relative;
   z-index: 2;
   grid-column: 2;
-  width: clamp(200px, min(34vw, 33svh), 400px); /* height-aware, so it is never cut off */
+  width: clamp(230px, min(62vw, 39svh, 100svh - 440px), 480px); /* height-aware, so it fits the first screen */
   aspect-ratio: 1;
-  margin-bottom: clamp(1rem, 4vh, 3.5rem);
+  margin-bottom: clamp(1.75rem, 6vh, 4.5rem);
   border-radius: 50%;
   overflow: hidden;
   box-shadow: 0 0 0 1px var(--line), 0 0 0 14px rgba(77, 141, 255, 0.06), 0 0 120px rgba(77, 141, 255, 0.35);
   transform-style: preserve-3d;
 }
 
-.hero__portrait img { width: 100%; height: 100%; object-fit: cover; }
+.hero__portrait .handoff { height: 100%; }
 
 /* A generated cut-out portrait stands on the bottom edge and fades into the page. */
 .hero__portrait--cutout {

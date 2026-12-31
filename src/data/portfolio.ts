@@ -16,7 +16,6 @@ export const portfolio: Portfolio = {
     location: 'Belagavi, Karnataka, India',
     email: 'harishhuded29@gmail.com',
     phone: null,
-    isOpenToWork: true,
     avatar: '/files/profile/avatar.webp',
     avatarAlt: 'Portrait of Harish Huded',
   },
@@ -37,7 +36,7 @@ export const portfolio: Portfolio = {
   ],
   resume: {
     title: 'Harish Huded — Resume',
-    url: '/files/resume/harish-huded-resume.pdf',
+    url: 'https://drive.google.com/file/d/1uAMlNEJnv-UteYjZoN4xEsOiuIEzx7VA/view?usp=drive_link',
   },
   skillCategories: [
     {

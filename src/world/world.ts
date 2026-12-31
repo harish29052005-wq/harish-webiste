@@ -62,6 +62,7 @@ export function createWorld(canvas: HTMLCanvasElement, isReduced: boolean) {
       approach.unobserve(el)
       waiting.delete(el)
       queue.push(el)
+      el.dataset.state = 'loading' // shows its skeleton (world.css)
     }
   }, { rootMargin: '130% 0px' })
   function build(el: HTMLElement) {
@@ -80,6 +81,7 @@ export function createWorld(canvas: HTMLCanvasElement, isReduced: boolean) {
       .finally(() => {
         anchor.isPrepared = true
         pivot.visible = anchor.isVisible
+        el.dataset.state = 'ready'
       })
   }
 

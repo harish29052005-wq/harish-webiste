@@ -51,11 +51,12 @@ export function languages(): Model {
     group,
     dispose,
     update(_, t, p, aspect) {
+      const isNarrow = aspect < 2.4 // a phone: smaller logos on a rounder ring, so they do not crowd
       items.forEach((item, i) => {
         const a = (i / items.length) * Math.PI * 2 + t * 0.16 + p * 1.6
         const depth = Math.sin(a)
-        item.position.set(Math.cos(a) * (aspect * 0.9 - 0.5), -depth * 0.32 + Math.sin(t * 0.9 + i) * 0.05, depth * 1.1)
-        item.scale.setScalar(Math.min(0.5, aspect * 0.2))
+        item.position.set(Math.cos(a) * (aspect * 0.9 - (isNarrow ? 0.3 : 0.5)), -depth * (isNarrow ? 0.5 : 0.32) + Math.sin(t * 0.9 + i) * 0.05, depth * 1.1)
+        item.scale.setScalar(isNarrow ? aspect * 0.15 : Math.min(0.5, aspect * 0.2))
         item.rotation.set(0.08, Math.cos(a) * 0.55 + Math.sin(t * 0.7 + i * 2) * 0.25, 0)
       })
     },

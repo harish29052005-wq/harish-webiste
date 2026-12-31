@@ -1,16 +1,18 @@
 // The model catalogue. Each model fits inside a radius-1 sphere so the world can scale it to the
 // size of its DOM anchor.
 import {
-  AdditiveBlending, BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, CylinderGeometry, DoubleSide,
+  AdditiveBlending, BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, CylinderGeometry,
   ExtrudeGeometry, Group, LatheGeometry, Line, LineBasicMaterial, Mesh, MeshStandardMaterial, Points, PointsMaterial, QuadraticBezierCurve3,
   Shape, ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader, TorusGeometry, TubeGeometry, Vector2, Vector3,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { diploma, medal } from './award-models'
+import { bus } from './bus-model'
 import { soc } from './console-model'
 import { desk } from './desk-model'
 import { rack, radar } from './devops-models'
-import { clamp01, COLORS, enamel, matte, metal, print, sheet, slab, tracker, workshop, type Model } from './kit'
+import { COLORS, enamel, matte, metal, print, slab, tracker, workshop, type Model } from './kit'
+import { envelope } from './envelope-model'
 import { feedback } from './feedback-model'
 import { drawer } from './file-drawer'
 import { firewall } from './firewall-model'
@@ -19,7 +21,7 @@ import type { LogoName } from './logo-paths'
 import { marketplace } from './marketplace-model'
 import { phishing } from './phishing-model'
 import { gauge, phones } from './project-models'
-import { bug, bus, chemistry, hacker, terminal } from './scan-models'
+import { bug, chemistry, hacker, terminal } from './scan-models'
 import { textbooks } from './textbook-models'
 import { cipher, key, shield } from './security-models'
 import { bag } from './work-bag'
@@ -144,78 +146,6 @@ export function database(): Model {
     update(_, t) {
       disc.rotation.z = -t * 9
       arm.rotation.z = 0.42 + Math.sin(t * 2.1) * 0.14 + Math.sin(t * 7.3) * 0.05
-    },
-  }
-}
-
-// ------------------------------------------------------------------ envelope: opens as it reaches the reader
-export function envelope(): Model {
-  const { group, add, sub, track, dispose } = workshop()
-  const W = 1.62, H = 1.06
-  const paper = matte(0xd3c4a4, { side: DoubleSide, roughness: 0.95 })
-  const lining = matte(0x1d3a78, { side: DoubleSide, roughness: 0.95 })
-  const fold = (points: [number, number][]) =>
-    new ExtrudeGeometry(new Shape(profile(points)), { depth: 0.004, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2 })
-  add(slab(W, H, 0.014, 0.012, 0.004), paper, [0, 0, -0.045])
-  add(sheet(W - 0.03, H - 0.03, 0.01), lining, [0, 0, -0.036])
-  // Side flaps under the bottom one, as a real envelope is folded.
-  add(fold([[-W / 2, H / 2], [-0.02, -0.04], [-W / 2, -H / 2]]), paper, [0, 0, 0.028])
-  add(fold([[W / 2, H / 2], [0.02, -0.04], [W / 2, -H / 2]]), paper, [0, 0, 0.028])
-  add(fold([[-W / 2, -H / 2], [-0.08, 0.03], [0.08, 0.03], [W / 2, -H / 2]]), paper, [0, 0, 0.038])
-
-  const flap = sub([0, H / 2, 0.052])
-  add(fold([[-W / 2, 0], [W / 2, 0], [0.07, -0.63], [-0.07, -0.63]]), paper, [0, 0, 0], flap)
-  // Sealing wax, pressed with a stamp: an uneven puddle with a sunken, engraved middle.
-  const puddle = new Shape(Array.from({ length: 56 }, (_, i) => {
-    const a = (i / 56) * Math.PI * 2, r = 0.135 + Math.sin(a * 3 + 1) * 0.008 + Math.sin(a * 7) * 0.005
-    return new Vector2(Math.cos(a) * r, Math.sin(a) * r)
-  }))
-  const stamp = track(print(256, 256, (ctx) => {
-    ctx.fillStyle = '#fff'
-    ctx.fillRect(0, 0, 256, 256)
-    ctx.strokeStyle = ctx.fillStyle = '#000'
-    ctx.lineWidth = 7
-    ctx.beginPath()
-    ctx.arc(128, 128, 112, 0, Math.PI * 2)
-    ctx.stroke()
-    ctx.font = '700 92px "Geist Mono Variable", ui-monospace, monospace'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    ctx.fillText('</>', 128, 134)
-  }))
-  stamp.colorSpace = ''
-  const wax = enamel(0xa32020, { roughness: 0.5, clearcoat: 0.7, clearcoatRoughness: 0.25 })
-  add(new ExtrudeGeometry(puddle, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.016, bevelSegments: 6 }), wax, [0, -0.56, 0.02], flap)
-  add(sheet(0.23, 0.23, 0.114), enamel(0xa32020, { roughness: 0.5, clearcoat: 0.7, clearcoatRoughness: 0.25, bumpMap: stamp, bumpScale: 5 }), [0, -0.56, 0.0595], flap)
-
-  const letter = sub()
-  const writing = track(print(900, 600, (ctx) => {
-    ctx.fillStyle = '#fbf8f0'
-    ctx.fillRect(0, 0, 900, 600)
-    ctx.fillStyle = '#1d2a4a'
-    ctx.font = '600 58px "Geist Variable", system-ui, sans-serif'
-    ctx.fillText('Hello!', 70, 112)
-    ctx.fillStyle = '#7d879b'
-    for (let i = 0; i < 7; i++) for (let x = 70, k = i * 3; x < [830, 800, 830, 560, 830, 790, 420][i]; k++) {
-      const word = 34 + ((k * 37) % 62)
-      ctx.fillRect(x, 172 + i * 52, word, 9)
-      x += word + 16
-    }
-  }))
-  add(sheet(W - 0.12, H - 0.08, 0.008), matte(0xdedbd2, { map: writing, side: DoubleSide, roughness: 0.95 }), [0, 0, 0], letter)
-  group.position.y = -0.2
-
-  let open = 0
-  return {
-    group,
-    dispose,
-    update(dt, t, p) {
-      open += (clamp01((p - 0.12) / 0.2) - open) * Math.min(1, dt * 3)
-      const lift = clamp01(open * 2)
-      flap.rotation.x = -lift * 3.05 // over the top, to rest behind the letter
-      flap.position.z = 0.052 - lift * 0.1
-      const rise = Math.max(0, open * 2 - 1)
-      letter.position.set(0, rise * 0.6 + Math.sin(t * 1.4) * 0.012 * rise, 0)
     },
   }
 }
