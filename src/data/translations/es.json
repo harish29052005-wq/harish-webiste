@@ -1,4 +1,15 @@
 {
+ "Jump to a project": "Ir a un proyecto",
+ "The security skills I’m building": "Las habilidades de seguridad que estoy desarrollando",
+ "Cyber security is the field that draws me most. These are the parts I’m working on.": "La ciberseguridad es el campo que más me atrae. Estas son las áreas en las que trabajo.",
+ "Cyber security": "Ciberseguridad",
+ "Guarding networks, systems and data against attack.": "Proteger redes, sistemas y datos frente a los ataques.",
+ "Phishing": "Phishing",
+ "How fake logins steal real passwords, and how to stop them.": "Cómo los inicios de sesión falsos roban contraseñas reales y cómo detenerlos.",
+ "Encryption": "Cifrado",
+ "How data stays unreadable to everyone but its owner.": "Cómo los datos siguen siendo ilegibles para todos menos para su dueño.",
+ "Bug hunting": "Caza de errores",
+ "Finding the weak spot in a system before someone else does.": "Encontrar el punto débil de un sistema antes que otra persona.",
  "Home": "Inicio",
  "About": "Sobre mí",
  "Experience": "Experiencia",
@@ -18,7 +29,6 @@
  "Systems, security and craft": "Sistemas, seguridad y oficio",
  "Pick a group to see the tools I use for it.": "Elige un grupo para ver las herramientas que uso.",
  "tools": "herramientas",
- "Drag to spin. Tap a tool to see its group.": "Arrastra para girar. Toca una herramienta para ver su grupo.",
  "All repositories": "Todos los repositorios",
  "Open project": "Abrir proyecto",
  "School": "Escuela",
@@ -121,7 +131,5 @@
  "Local NLP Pipeline — 80 reviews/sec": "Pipeline de NLP local: 80 reseñas por segundo",
  "High-speed local sentiment analysis pipeline processing 80+ customer reviews per second using lightweight Transformer models.": "Pipeline local de análisis de sentimiento que procesa más de 80 reseñas de clientes por segundo con modelos Transformer ligeros.",
  "2nd Rank": "2.º puesto",
- "3rd Rank": "3.er puesto",
- "VYUHATECH National Level Hackathon 2024": "Hackatón nacional VYUHATECH 2024",
- "Participant": "Participante"
+ "3rd Rank": "3.er puesto"
 }

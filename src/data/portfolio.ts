@@ -312,17 +312,6 @@ export const portfolio: Portfolio = {
       isFeatured: true,
     },
     {
-      title: 'VYUHATECH National Level Hackathon 2024',
-      category: 'hackathon',
-      position: 'Participant',
-      issuer: 'CMR Institute of Technology',
-      description: null,
-      achieved_on: '2024',
-      credential_url: null,
-      image: null,
-      isFeatured: false,
-    },
-    {
       title: 'Foundations of Algorithmic Thinking with Python',
       category: 'certification',
       position: null,

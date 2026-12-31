@@ -1,8 +1,8 @@
 // Cyber security models: what protects systems, and what attacks them.
-import { CatmullRomCurve3, ConeGeometry, CylinderGeometry, ExtrudeGeometry, LatheGeometry, Shape, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3 } from 'three'
+import { CylinderGeometry, ExtrudeGeometry, LatheGeometry, Shape, SphereGeometry, TorusGeometry, Vector2 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { clamp01, enamel, matte, metal, MONO, print, seeded, sheet, slab, workshop, type Model } from './kit'
+import { clamp01, enamel, metal, MONO, print, seeded, workshop, type Model } from './kit'
 
 const profile = (points: [number, number][]) => points.map(([x, y]) => new Vector2(x, y))
 
@@ -73,54 +73,6 @@ export function key(): Model {
   const bit = new Shape(profile([[0, 0], [0.3, 0], [0.3, -0.09], [0.2, -0.09], [0.2, -0.14], [0.3, -0.14], [0.3, -0.27], [0.23, -0.27], [0.23, -0.21], [0.14, -0.21], [0.14, -0.36], [0, -0.36]]))
   add(new ExtrudeGeometry(bit, { depth: 0.045, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 3 }), brass, [0.03, -0.42, -0.022], body)
   return { group, dispose, update: (_, t) => { body.rotation.y = Math.sin(t * 0.9) * 0.9 } }
-}
-
-// ------------------------------------------------------------------ phishing: a login card on a hook
-export function hook(): Model {
-  const { group, add, sub, track, dispose } = workshop()
-  const steel = metal(0xdde2ea, 0.14)
-  const line = sub([0, 0.98, 0])
-  // One bent wire: eye, shank, gape, then the point with its barb.
-  const path = [[0, -0.24], [0, -0.7], [0, -1.05], [-0.05, -1.27], [-0.22, -1.38], [-0.4, -1.29], [-0.46, -1.1], [-0.46, -0.98]].map(([x, y]) => new Vector3(x, y, 0))
-  add(new TubeGeometry(new CatmullRomCurve3(path), 120, 0.03, 20), steel, [0, 0, 0], line)
-  add(new TorusGeometry(0.062, 0.022, 16, 48), steel, [0, -0.19, 0], line)
-  add(new ConeGeometry(0.03, 0.2, 24), steel, [-0.46, -0.885, 0], line)
-  add(new ConeGeometry(0.02, 0.15, 16), steel, [-0.425, -1.02, 0], line).rotation.z = -2.65
-  add(new CylinderGeometry(0.0045, 0.0045, 0.5, 8), matte(0xe8edf7), [0, 0.1, 0], line)
-  add(new TorusGeometry(0.03, 0.008, 8, 24).rotateX(1.2), matte(0xe8edf7), [0, -0.12, 0], line)
-  const front = track(print(1024, 646, (ctx) => {
-    ctx.fillStyle = '#f4f6fa'
-    ctx.fillRect(0, 0, 1024, 646)
-    ctx.fillStyle = '#1b3f8f'
-    ctx.fillRect(0, 0, 1024, 128)
-    ctx.fillStyle = '#fff'
-    ctx.font = '600 52px "Geist Variable", system-ui, sans-serif'
-    ctx.fillText('Verify your account', 56, 82)
-    ctx.fillStyle = '#5b6475'
-    ctx.font = '500 32px "Geist Variable", system-ui, sans-serif'
-    ctx.fillText('Email', 56, 194)
-    ctx.fillText('Password', 56, 356)
-    ctx.lineWidth = 3
-    ctx.strokeStyle = '#a9b3c6'
-    ctx.fillStyle = '#fff'
-    for (const y of [212, 374]) { ctx.beginPath(); ctx.roundRect(56, y, 912, 88, 14); ctx.fill(); ctx.stroke() }
-    ctx.fillStyle = '#1c2433'
-    ctx.font = '500 36px "Geist Variable", system-ui, sans-serif'
-    ctx.fillText('you@company.com', 84, 268)
-    for (let i = 0; i < 10; i++) { ctx.beginPath(); ctx.arc(98 + i * 36, 418, 10, 0, Math.PI * 2); ctx.fill() }
-    ctx.fillStyle = '#c62f2f'
-    ctx.beginPath()
-    ctx.roundRect(56, 504, 340, 92, 14)
-    ctx.fill()
-    ctx.fillStyle = '#fff'
-    ctx.font = '600 38px "Geist Variable", system-ui, sans-serif'
-    ctx.fillText('Sign in', 164, 563)
-  }))
-  const card = sub([-0.22, -1.36, 0.02], line)
-  card.rotation.z = 0.12
-  add(slab(1.06, 0.67, 0.026, 0.05, 0.006), enamel(0xf0f2f6), [0, -0.2, 0], card)
-  add(sheet(1.05, 0.66, 0.05), matte(0xe4e6ea, { map: front, roughness: 0.6, bumpMap: null }), [0, -0.2, 0.0145], card)
-  return { group, dispose, update: (_, t) => { line.rotation.z = Math.sin(t * 1.2) * 0.1; card.rotation.y = Math.sin(t * 0.9) * 0.4 } }
 }
 
 // ------------------------------------------------------------------ shield: a steel guard with an enamelled field

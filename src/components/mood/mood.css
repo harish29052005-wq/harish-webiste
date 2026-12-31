@@ -1,0 +1,24 @@
+/* Over the 3D backdrop, under the page. Each light is a finished picture; only its opacity moves. */
+.mood { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+.mood__light {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(70% 90% at var(--from, 0%) 10%, var(--key), transparent 70%),
+    radial-gradient(60% 80% at calc(100% - var(--from, 0%)) 100%, var(--fill), transparent 70%);
+  transition: opacity 1.6s ease;
+}
+
+.mood__light[data-on='true'] { opacity: 1; }
+
+.mood__light--home { --key: rgba(42, 92, 214, 0.16); --fill: rgba(32, 70, 180, 0.2); }
+.mood__light--about { --key: rgba(24, 120, 190, 0.26); --fill: rgba(52, 62, 190, 0.24); }
+.mood__light--skills { --from: 100%; --key: rgba(84, 70, 214, 0.26); --fill: rgba(24, 110, 200, 0.24); }
+.mood__light--projects { --key: rgba(28, 74, 178, 0.3); --fill: rgba(14, 122, 142, 0.24); }
+.mood__light--experience { --from: 100%; --key: rgba(196, 122, 44, 0.2); --fill: rgba(36, 78, 190, 0.28); }
+.mood__light--achievements { --key: rgba(212, 142, 52, 0.22); --fill: rgba(112, 60, 160, 0.22); }
+.mood__light--focus { --from: 100%; --key: rgba(18, 138, 128, 0.24); --fill: rgba(40, 72, 200, 0.28); }
+.mood__light--education { --key: rgba(56, 84, 214, 0.28); --fill: rgba(122, 66, 176, 0.22); }
+.mood__light--contact { --from: 100%; --key: rgba(212, 142, 52, 0.16); --fill: rgba(46, 104, 230, 0.36); }

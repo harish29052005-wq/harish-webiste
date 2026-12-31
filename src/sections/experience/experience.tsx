@@ -59,12 +59,12 @@ export function Experience({ data }: { data: Portfolio }) {
         </div>
         {data.images.experience
           ? <FlyImage image={data.images.experience} className="experience__image" />
-          : <ModelAnchor type="pipeline" seed={8} className="experience__model" />}
+          : <ModelAnchor type="bag" seed={8} className="experience__model" />}
       </div>
 
       <ol className="section__inner experience__list">
-        {jobs.map((job) => (
-          <li key={`${job.company}-${job.start_date}`} className="job">
+        {jobs.map((job, i) => (
+          <li key={`${job.company}-${job.start_date}`} className="job panel">
             <div className="job__head">
               <h3 className="job__company">
                 {job.company_url ? <a href={job.company_url} target="_blank" rel="noopener">{job.company}</a> : job.company}
@@ -85,6 +85,7 @@ export function Experience({ data }: { data: Portfolio }) {
               </p>
               {job.location && <p className="job__location">{job.location}</p>}
             </div>
+            {i === 0 && <ModelAnchor type="desk" seed={5} className="job__model" />}
 
             <div className="job__body">
               {job.summary && <p className="job__summary">{job.summary}</p>}

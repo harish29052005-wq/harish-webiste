@@ -1,4 +1,15 @@
 {
+ "Jump to a project": "プロジェクトへ移動",
+ "The security skills I’m building": "いま磨いているセキュリティのスキル",
+ "Cyber security is the field that draws me most. These are the parts I’m working on.": "サイバーセキュリティは、いちばん惹かれる分野です。次のテーマに取り組んでいます。",
+ "Cyber security": "サイバーセキュリティ",
+ "Guarding networks, systems and data against attack.": "ネットワーク、システム、データを攻撃から守ること。",
+ "Phishing": "フィッシング",
+ "How fake logins steal real passwords, and how to stop them.": "偽のログイン画面が本物のパスワードを盗む手口と、その防ぎ方。",
+ "Encryption": "暗号化",
+ "How data stays unreadable to everyone but its owner.": "持ち主以外の誰にもデータを読めなくする仕組み。",
+ "Bug hunting": "バグハンティング",
+ "Finding the weak spot in a system before someone else does.": "誰かに見つかる前に、システムの弱点を見つけること。",
  "Home": "ホーム",
  "About": "自己紹介",
  "Experience": "経験",
@@ -18,7 +29,6 @@
  "Systems, security and craft": "システム、セキュリティ、ものづくり",
  "Pick a group to see the tools I use for it.": "グループを選ぶと、使っているツールが表示されます。",
  "tools": "ツール",
- "Drag to spin. Tap a tool to see its group.": "ドラッグで回転。ツールをタップするとグループが表示されます。",
  "All repositories": "すべてのリポジトリ",
  "Open project": "プロジェクトを開く",
  "School": "学校",
@@ -123,7 +133,5 @@
  "Local NLP Pipeline — 80 reviews/sec": "ローカルNLPパイプライン — 毎秒80件のレビュー",
  "High-speed local sentiment analysis pipeline processing 80+ customer reviews per second using lightweight Transformer models.": "軽量なTransformerモデルで毎秒80件以上の顧客レビューを処理する、高速なローカル感情分析パイプライン。",
  "2nd Rank": "第2位",
- "3rd Rank": "第3位",
- "VYUHATECH National Level Hackathon 2024": "VYUHATECH 全国ハッカソン 2024",
- "Participant": "参加者"
+ "3rd Rank": "第3位"
 }

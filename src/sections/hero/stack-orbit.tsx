@@ -4,6 +4,9 @@ import type { Skill } from '@/lib/types'
 
 const TILT = -0.1 // slope of the orbit across the portrait
 
+/** "Google Cloud Platform (GCP)" is too long for a tile in motion: the full name is in its tooltip. */
+const shortName = (name: string) => name.replace(/ \(.*| \/ .*| & (Vanilla|Vite).*/, '')
+
 /** The tools behind the work, circling the portrait: in front of it, then behind. */
 export function StackOrbit({ skills }: { skills: Skill[] }) {
   const root = useRef<HTMLUListElement>(null)
@@ -56,7 +59,7 @@ export function StackOrbit({ skills }: { skills: Skill[] }) {
           <button type="button" onClick={() => scrollToId('skills')} title={s.name}>
             <img src={`/icons/${s.icon}.svg`} alt="" width={20} height={20}
               onError={(e) => { e.currentTarget.hidden = true }} />
-            <span>{s.name}</span>
+            <span>{shortName(s.name)}</span>
           </button>
         </li>
       ))}

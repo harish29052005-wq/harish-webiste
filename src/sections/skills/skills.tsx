@@ -78,7 +78,6 @@ export function Skills({ data }: { data: Portfolio }) {
         <div className="skills__layout">
           <div className="skills__hub">
             <SkillSphere skills={sphere} active={active} avatar={data.profile.avatar} onSelect={select} />
-            <p className="skills__hint">{t('spinHint')}</p>
           </div>
 
           <div className="skills__side">
@@ -97,7 +96,7 @@ export function Skills({ data }: { data: Portfolio }) {
               ))}
             </div>
 
-            <div ref={panel} className="skills__card" aria-live="polite">
+            <div ref={panel} className="skills__card panel" aria-live="polite">
               <p className="skills__card-head">
                 <span className="skills__card-title">{current.name}</span>
                 <span className="skills__card-count">{current.skills.length} {t('tools')}</span>

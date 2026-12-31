@@ -1,4 +1,15 @@
 {
+ "Jump to a project": "Aller à un projet",
+ "The security skills I’m building": "Les compétences en sécurité que je développe",
+ "Cyber security is the field that draws me most. These are the parts I’m working on.": "La cybersécurité est le domaine qui m’attire le plus. Voici les sujets sur lesquels je travaille.",
+ "Cyber security": "Cybersécurité",
+ "Guarding networks, systems and data against attack.": "Protéger les réseaux, les systèmes et les données contre les attaques.",
+ "Phishing": "Hameçonnage",
+ "How fake logins steal real passwords, and how to stop them.": "Comment de fausses pages de connexion volent de vrais mots de passe, et comment les arrêter.",
+ "Encryption": "Chiffrement",
+ "How data stays unreadable to everyone but its owner.": "Comment les données restent illisibles pour tous, sauf leur propriétaire.",
+ "Bug hunting": "Chasse aux bugs",
+ "Finding the weak spot in a system before someone else does.": "Trouver le point faible d’un système avant quelqu’un d’autre.",
  "Home": "Accueil",
  "About": "À propos",
  "Experience": "Expérience",
@@ -17,7 +28,6 @@
  "Systems, security and craft": "Systèmes, sécurité et savoir-faire",
  "Pick a group to see the tools I use for it.": "Choisissez un groupe pour voir les outils que j'utilise.",
  "tools": "outils",
- "Drag to spin. Tap a tool to see its group.": "Faites glisser pour tourner. Touchez un outil pour voir son groupe.",
  "All repositories": "Tous les dépôts",
  "Open project": "Ouvrir le projet",
  "School": "École",
@@ -115,6 +125,5 @@
  "Local NLP Pipeline — 80 reviews/sec": "Pipeline NLP local : 80 avis par seconde",
  "High-speed local sentiment analysis pipeline processing 80+ customer reviews per second using lightweight Transformer models.": "Pipeline local d'analyse de sentiment traitant plus de 80 avis clients par seconde avec des modèles Transformer légers.",
  "2nd Rank": "2e place",
- "3rd Rank": "3e place",
- "VYUHATECH National Level Hackathon 2024": "Hackathon national VYUHATECH 2024"
+ "3rd Rank": "3e place"
 }

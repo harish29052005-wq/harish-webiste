@@ -46,12 +46,3 @@ export function Backdrop() {
 export function ModelAnchor({ type, seed = 1, className = '' }: { type: ModelType; seed?: number; className?: string }) {
   return <div className={`model-anchor ${className}`} data-model={type} data-seed={seed} aria-hidden="true" />
 }
-
-/** A stretch between two sections where a few models drift past. */
-export function ModelRow({ types }: { types: ModelType[] }) {
-  return (
-    <div className="model-row" aria-hidden="true">
-      {types.map((type, i) => <ModelAnchor key={type} type={type} seed={i + 1} />)}
-    </div>
-  )
-}

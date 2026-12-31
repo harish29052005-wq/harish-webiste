@@ -14,7 +14,8 @@ let lenis: Lenis | null = null
 export function startSmoothScroll() {
   if (lenis || prefersReducedMotion()) return () => {}
   lenis = new Lenis({
-    lerp: 0.075, // a slow, weighty glide that still answers every notch
+    lerp: 0.055, // a slow, weighty glide that still answers every notch
+    wheelMultiplier: 0.75, // each notch travels a little less, so sections pass calmly
     anchors: true, // CSS scroll-padding / scroll-margin already allow for the navbar
     autoRaf: false,
   })
@@ -32,7 +33,12 @@ export function startSmoothScroll() {
 export function scrollToId(id: string) {
   const target = document.getElementById(id)
   if (!target) return
-  if (lenis) lenis.scrollTo(target)
+  if (lenis) {
+    // Measured from the layout: scroll animations may be holding the section tilted or pushed back.
+    let top = 0
+    for (let el: HTMLElement | null = target; el; el = el.offsetParent as HTMLElement | null) top += el.offsetTop
+    lenis.scrollTo(Math.max(0, top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)))
+  }
   else target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
 }
 

@@ -1,9 +1,10 @@
 // Shared colours, real-world materials and helpers for the 3D models.
 import {
-  AdditiveBlending, CanvasTexture, Color, ExtrudeGeometry, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, RepeatWrapping,
+  AdditiveBlending, CanvasTexture, Color, ExtrudeGeometry, Group, InstancedMesh, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, RepeatWrapping,
   Shape, ShapeGeometry, SRGBColorSpace, type BufferGeometry, type Material, type MeshPhysicalMaterialParameters,
   type MeshStandardMaterialParameters, type Object3D,
 } from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 export const COLORS = {
   navy: 0x050b1a, surface: 0x0b1833, panel: 0x16305f, green: 0x7ee0a1,
@@ -107,6 +108,31 @@ export function slab(width: number, height: number, depth: number, radius: numbe
 }
 
 // ------------------------------------------------------------------ assembling models
+/** Joins the still parts under `parent` into one mesh per material, so the graphics card draws them in a few strokes. */
+export function fuse(parent: Object3D, track: <T extends { dispose(): void }>(x: T) => T, moving: Object3D[] = []) {
+  parent.updateMatrixWorld(true)
+  const home = parent.matrixWorld.clone().invert()
+  const parts = new Map<Material, Mesh[]>()
+  const collect = (o: Object3D) => {
+    if (moving.includes(o)) return
+    if (o instanceof Mesh && !(o instanceof InstancedMesh) && !Array.isArray(o.material)) parts.set(o.material, [...(parts.get(o.material) ?? []), o])
+    o.children.forEach(collect)
+  }
+  parent.children.forEach(collect)
+  for (const [material, meshes] of parts) {
+    if (meshes.length < 2) continue
+    const pieces = meshes.map((mesh) => {
+      const piece: BufferGeometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()
+      return piece.applyMatrix4(home.clone().multiply(mesh.matrixWorld))
+    })
+    const joined = new Mesh(track(mergeGeometries(pieces)), material)
+    joined.castShadow = joined.receiveShadow = meshes[0].castShadow
+    pieces.forEach((piece) => piece.dispose())
+    meshes.forEach((mesh) => mesh.removeFromParent())
+    parent.add(joined)
+  }
+}
+
 /** Collects geometries/materials/textures so a model can free its GPU memory. */
 export function tracker() {
   const items = new Set<{ dispose(): void }>()

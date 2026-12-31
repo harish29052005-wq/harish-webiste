@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Intro } from '@/components/intro/intro'
+import { Mood } from '@/components/mood/mood'
 import { Navbar } from '@/components/navbar/navbar'
 import { useI18n } from '@/i18n/i18n'
 import { gsap, prefersReducedMotion, ScrollTrigger, startSmoothScroll } from '@/lib/motion'
@@ -10,10 +11,11 @@ import { Achievements } from '@/sections/achievements/achievements'
 import { Contact } from '@/sections/contact/contact'
 import { Education } from '@/sections/education/education'
 import { Experience } from '@/sections/experience/experience'
+import { Focus } from '@/sections/focus/focus'
 import { Hero } from '@/sections/hero/hero'
 import { Projects } from '@/sections/projects/projects'
 import { Skills } from '@/sections/skills/skills'
-import { Backdrop, ModelAnchor, ModelRow, WorldCanvas } from '@/world/world-canvas'
+import { Backdrop, ModelAnchor, WorldCanvas } from '@/world/world-canvas'
 
 function App() {
   const { lang } = useI18n()
@@ -28,6 +30,19 @@ function App() {
   const onIntroLeave = useCallback(() => setIntro('leaving'), [])
 
   useEffect(() => startSmoothScroll(), [])
+
+  // Panels catch the light under the cursor (see .panel in index.css).
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      const panel = (e.target as Element).closest?.<HTMLElement>('.panel')
+      if (!panel) return
+      const box = panel.getBoundingClientRect()
+      panel.style.setProperty('--mx', `${e.clientX - box.left}px`)
+      panel.style.setProperty('--my', `${e.clientY - box.top}px`)
+    }
+    window.addEventListener('pointermove', onMove, { passive: true })
+    return () => window.removeEventListener('pointermove', onMove)
+  }, [])
 
   // Sections remount per language (so every animation re-measures the new text);
   // keep the reader at the same place on the page.
@@ -84,6 +99,7 @@ function App() {
 function Page({ data, lang }: { data: Portfolio; lang: string }) {
   return (
     <>
+      <Mood lang={lang} />
       <Navbar name={data.profile.fullName} avatar={data.profile.avatar} />
       <main key={lang}>
         <Hero data={data} />
@@ -93,7 +109,7 @@ function Page({ data, lang }: { data: Portfolio; lang: string }) {
         <Projects data={data} />
         <Experience data={data} />
         <Achievements data={data} />
-        <ModelRow types={['hook', 'cipher', 'bug']} />
+        <Focus />
         <Education data={data} />
         <Contact data={data} />
       </main>

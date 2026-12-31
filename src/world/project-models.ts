@@ -1,5 +1,5 @@
 // Models of what a project does, for the projects that no real-world object stands for.
-import { CanvasTexture, CircleGeometry, Color, CylinderGeometry, ExtrudeGeometry, LatheGeometry, MeshStandardMaterial, Shape, SphereGeometry, TorusGeometry, Vector2 } from 'three'
+import { CanvasTexture, CircleGeometry, Color, CylinderGeometry, ExtrudeGeometry, Group, LatheGeometry, MeshStandardMaterial, Shape, SphereGeometry, TorusGeometry, Vector2 } from 'three'
 import { clamp01, COLORS, glass, glow, matte, metal, MONO, print, sheet, slab, workshop, type Model } from './kit'
 
 const SANS = '"Geist Variable", system-ui, sans-serif'
@@ -58,28 +58,34 @@ function drawTransfer(ctx: CanvasRenderingContext2D, isSender: boolean, progress
   })
 }
 
-export function phones(): Model {
-  const { group, add, sub, track, dispose } = workshop()
+/** A phone lying in `phone`, its screen showing `picture`. */
+export function handset({ add }: ReturnType<typeof workshop>, phone: Group, picture: CanvasTexture) {
   const { width, height, depth } = PHONE
+  const titanium = metal(0x8f949e, 0.3)
+  const back = matte(0x232a38, { roughness: 0.42 })
+  add(slab(width, height, depth, 0.1, 0.018), titanium, [0, 0, 0], phone)
+  add(sheet(width - 0.03, height - 0.03, 0.1), back, [0, 0, -depth / 2 - 0.0006], phone).rotation.y = Math.PI
+  add(sheet(width - 0.028, height - 0.028, 0.1), matte(0x020306, { roughness: 0.5 }), [0, 0, depth / 2 + 0.0008], phone)
+  const lit = new MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: picture, emissiveIntensity: 1.1, roughness: 0.6 })
+  add(sheet(width - 0.062, height - 0.062, 0.085), lit, [0, 0, depth / 2 + 0.0018], phone)
+  add(new CircleGeometry(0.017, 28), matte(0x000000, { roughness: 0.1 }), [0, height / 2 - 0.07, depth / 2 + 0.003], phone)
+  add(sheet(width - 0.028, height - 0.028, 0.1), glass(), [0, 0, depth / 2 + 0.005], phone)
+  for (const [y, length] of [[0.32, 0.12], [0.14, 0.2]]) add(slab(0.016, length, 0.026, 0.004, 0.003), titanium, [width / 2 + 0.006, y, 0], phone)
+}
+
+export function phones(): Model {
+  const bench = workshop()
+  const { group, sub, track, dispose } = bench
   const screens = [true, false].map((isSender) => {
     let ctx!: CanvasRenderingContext2D
     const texture: CanvasTexture = track(print(468, 1000, (c) => { ctx = c }))
     return { isSender, texture, ctx }
   })
-  const titanium = metal(0x8f949e, 0.3)
-  const back = matte(0x232a38, { roughness: 0.42 })
   screens.forEach(({ isSender, texture }, i) => {
     const side = isSender ? -1 : 1
     const phone = sub([side * 0.47, side * -0.08, i * -0.1])
     phone.rotation.set(-0.05, side * -0.42, side * -0.09)
-    add(slab(width, height, depth, 0.1, 0.018), titanium, [0, 0, 0], phone)
-    add(sheet(width - 0.03, height - 0.03, 0.1), back, [0, 0, -depth / 2 - 0.0006], phone).rotation.y = Math.PI
-    add(sheet(width - 0.028, height - 0.028, 0.1), matte(0x020306, { roughness: 0.5 }), [0, 0, depth / 2 + 0.0008], phone)
-    const lit = new MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: texture, emissiveIntensity: 1.1, roughness: 0.6 })
-    add(sheet(width - 0.062, height - 0.062, 0.085), lit, [0, 0, depth / 2 + 0.0018], phone)
-    add(new CircleGeometry(0.017, 28), matte(0x000000, { roughness: 0.1 }), [0, height / 2 - 0.07, depth / 2 + 0.003], phone)
-    add(sheet(width - 0.028, height - 0.028, 0.1), glass(), [0, 0, depth / 2 + 0.005], phone)
-    for (const [y, length] of [[0.32, 0.12], [0.14, 0.2]]) add(slab(0.016, length, 0.026, 0.004, 0.003), titanium, [width / 2 + 0.006, y, 0], phone)
+    handset(bench, phone, texture)
   })
   let drawn = -1
   return {

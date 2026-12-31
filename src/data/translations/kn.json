@@ -1,4 +1,15 @@
 {
+ "Jump to a project": "ಒಂದು ಪ್ರಾಜೆಕ್ಟ್‌ಗೆ ಹೋಗಿ",
+ "The security skills I’m building": "ನಾನು ಬೆಳೆಸಿಕೊಳ್ಳುತ್ತಿರುವ ಭದ್ರತಾ ಕೌಶಲ್ಯಗಳು",
+ "Cyber security is the field that draws me most. These are the parts I’m working on.": "ಸೈಬರ್ ಭದ್ರತೆ ನನ್ನನ್ನು ಹೆಚ್ಚು ಸೆಳೆಯುವ ಕ್ಷೇತ್ರ. ನಾನು ಕೆಲಸ ಮಾಡುತ್ತಿರುವ ಭಾಗಗಳು ಇವು.",
+ "Cyber security": "ಸೈಬರ್ ಭದ್ರತೆ",
+ "Guarding networks, systems and data against attack.": "ನೆಟ್‌ವರ್ಕ್, ಸಿಸ್ಟಮ್ ಮತ್ತು ಡೇಟಾವನ್ನು ದಾಳಿಗಳಿಂದ ಕಾಪಾಡುವುದು.",
+ "Phishing": "ಫಿಶಿಂಗ್",
+ "How fake logins steal real passwords, and how to stop them.": "ನಕಲಿ ಲಾಗಿನ್‌ಗಳು ನಿಜವಾದ ಪಾಸ್‌ವರ್ಡ್‌ಗಳನ್ನು ಹೇಗೆ ಕದಿಯುತ್ತವೆ, ಮತ್ತು ಅವನ್ನು ತಡೆಯುವುದು ಹೇಗೆ.",
+ "Encryption": "ಎನ್‌ಕ್ರಿಪ್ಶನ್",
+ "How data stays unreadable to everyone but its owner.": "ಡೇಟಾ ಅದರ ಮಾಲೀಕರನ್ನು ಬಿಟ್ಟು ಬೇರೆಯವರಿಗೆ ಓದಲಾಗದಂತೆ ಹೇಗೆ ಉಳಿಯುತ್ತದೆ.",
+ "Bug hunting": "ಬಗ್ ಹಂಟಿಂಗ್",
+ "Finding the weak spot in a system before someone else does.": "ಬೇರೆಯವರಿಗಿಂತ ಮೊದಲು ವ್ಯವಸ್ಥೆಯ ದುರ್ಬಲ ಸ್ಥಳವನ್ನು ಪತ್ತೆಹಚ್ಚುವುದು.",
  "Home": "ಮುಖಪುಟ",
  "About": "ಪರಿಚಯ",
  "Experience": "ಅನುಭವ",
@@ -18,7 +29,6 @@
  "Systems, security and craft": "ಸಿಸ್ಟಮ್‌ಗಳು, ಭದ್ರತೆ ಮತ್ತು ಕೌಶಲ",
  "Pick a group to see the tools I use for it.": "ನಾನು ಬಳಸುವ ಟೂಲ್‌ಗಳನ್ನು ನೋಡಲು ಒಂದು ಗುಂಪನ್ನು ಆರಿಸಿ.",
  "tools": "ಟೂಲ್‌ಗಳು",
- "Drag to spin. Tap a tool to see its group.": "ತಿರುಗಿಸಲು ಎಳೆಯಿರಿ. ಟೂಲ್‌ನ ಗುಂಪನ್ನು ನೋಡಲು ಅದನ್ನು ಒತ್ತಿ.",
  "All repositories": "ಎಲ್ಲಾ ರೆಪಾಸಿಟರಿಗಳು",
  "Open project": "ಯೋಜನೆ ತೆರೆಯಿರಿ",
  "School": "ಶಾಲೆ",
@@ -123,7 +133,5 @@
  "Local NLP Pipeline — 80 reviews/sec": "ಸ್ಥಳೀಯ NLP ಪೈಪ್‌ಲೈನ್ — ಸೆಕೆಂಡಿಗೆ 80 ವಿಮರ್ಶೆಗಳು",
  "High-speed local sentiment analysis pipeline processing 80+ customer reviews per second using lightweight Transformer models.": "ಹಗುರವಾದ Transformer ಮಾದರಿಗಳಿಂದ ಸೆಕೆಂಡಿಗೆ 80+ ಗ್ರಾಹಕ ವಿಮರ್ಶೆಗಳನ್ನು ವಿಶ್ಲೇಷಿಸುವ ವೇಗದ ಸ್ಥಳೀಯ ಪೈಪ್‌ಲೈನ್.",
  "2nd Rank": "2ನೇ ಸ್ಥಾನ",
- "3rd Rank": "3ನೇ ಸ್ಥಾನ",
- "VYUHATECH National Level Hackathon 2024": "VYUHATECH ರಾಷ್ಟ್ರಮಟ್ಟದ ಹ್ಯಾಕಥಾನ್ 2024",
- "Participant": "ಭಾಗವಹಿಸಿದವರು"
+ "3rd Rank": "3ನೇ ಸ್ಥಾನ"
 }

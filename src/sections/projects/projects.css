@@ -12,6 +12,25 @@
 
 .scenes__repos::after { content: ''; width: 0.5em; height: 0.5em; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
 
+/* Every project by name, so nobody has to scroll past five to reach the sixth. */
+.scenes__index { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.75rem; }
+
+.scenes__index a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(16, 32, 70, 0.5);
+  color: var(--text-strong);
+  font-size: 0.92rem;
+  text-decoration: none;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.scenes__index a:hover { border-color: var(--amber); background: var(--amber-soft); }
+
 /* One project per scene, standing left and right in turn. */
 .scenes { margin: 0; padding: 0; list-style: none; perspective: 1500px; }
 
@@ -40,10 +59,12 @@
   inset: 0 0 auto 12%;
   aspect-ratio: 16 / 9;
   border-radius: 18px;
-  overflow: hidden;
+  transform-style: preserve-3d;
   box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(120, 160, 255, 0.35);
 }
 
+.scene__picture { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+.scene__tiles { position: absolute; inset: 0; display: grid; perspective: 900px; visibility: hidden; }
 .scene__screen img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.7s var(--ease-out); }
 .scene__stage:hover .scene__screen img { scale: 1.05; }
 .scene__model { position: absolute; left: -2%; bottom: -4%; width: 50%; }

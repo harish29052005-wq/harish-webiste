@@ -1,6 +1,6 @@
 // Models built around a photoreal mesh from public/models (sources in CREDITS.txt there).
-import { BoxGeometry, Color, CylinderGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry, Vector3, type MeshPhysicalMaterial, type Object3D } from 'three'
-import { clamp01, enamel, glass, matte, MONO, print, tracker, workshop, type Model } from './kit'
+import { CylinderGeometry, Mesh, MeshStandardMaterial, PlaneGeometry, type MeshPhysicalMaterial, type Object3D } from 'three'
+import { enamel, glass, MONO, print, tracker, workshop, type Model } from './kit'
 import { eachMesh, scan } from './scans'
 
 const materialOf = (mesh: Mesh) => mesh.material as MeshStandardMaterial
@@ -90,68 +90,6 @@ export function bug(): Model {
     ready: Promise.all([board.ready, lens.ready]),
     dispose: () => { board.dispose(); lens.dispose(); dispose() },
     update(_, t) { lens.group.position.set(0.12 + Math.cos(t * 0.6) * 0.2, Math.sin(t * 0.9) * 0.16, 0.62) },
-  }
-}
-
-// ------------------------------------------------------------------ Digital Shelf: binders on a steel rack, one always being fetched
-export function shelf(): Model {
-  const { track, dispose } = tracker()
-  const rack = scan('shelves', { size: 1.12, turn: [0.08, -0.42, 0] })
-  const PER_ROW = 9, ROWS = 4
-  const spine = track(print(64, 256, (ctx) => {
-    ctx.fillStyle = '#fff'
-    ctx.fillRect(0, 0, 64, 256)
-    ctx.fillStyle = '#efe9dc'
-    ctx.fillRect(10, 34, 44, 96)
-    ctx.fillStyle = '#3a4152'
-    for (let i = 0; i < 4; i++) ctx.fillRect(16, 52 + i * 17, [32, 26, 30, 18][i], 5)
-    ctx.fillStyle = '#20242e'
-    ctx.beginPath()
-    ctx.arc(32, 196, 12, 0, Math.PI * 2)
-    ctx.fill()
-  }))
-  const cloth = track(matte(0xffffff))
-  const label = track(matte(0xffffff, { map: spine }))
-  const colors = [0x132544, 0x4a1817, 0x101217, 0x6e4a1c, 0x16302a, 0x363b45].map((c) => new Color(c))
-  const box = track(new BoxGeometry(1, 1, 1))
-  const at = new Matrix4()
-  const place: { x: number; y: number; w: number; h: number }[] = []
-  let binders: InstancedMesh | null = null
-  let depth = 0
-  const set = (i: number, pull: number) => {
-    const { x, y, w, h } = place[i]
-    binders!.setMatrixAt(i, at.makeScale(w, h, depth).setPosition(x, y + h / 2, pull * depth))
-  }
-  // The binders are sized from the rack itself, once it has loaded.
-  const ready = rack.ready.then((root) => {
-    if (!root) return
-    const { min, max } = root.bounds
-    const size = new Vector3().subVectors(max, min)
-    depth = size.z * 0.72
-    binders = new InstancedMesh(box, [cloth, cloth, cloth, cloth, label, cloth], PER_ROW * ROWS)
-    binders.castShadow = binders.receiveShadow = true
-    for (let i = 0; i < PER_ROW * ROWS; i++) {
-      const w = (size.x * 0.84) / PER_ROW
-      const row = Math.floor(i / PER_ROW)
-      place.push({
-        x: (i % PER_ROW - (PER_ROW - 1) / 2) * w, y: min.y + size.y * (0.045 + row * 0.2425),
-        w: w * 0.93, h: size.y * (0.165 + ((i * 7) % 3) * 0.006),
-      })
-      set(i, 0)
-      binders.setColorAt(i, colors[(i * 5 + row * 2) % colors.length])
-    }
-    root.pose.add(binders)
-  })
-  return {
-    group: rack.group,
-    ready,
-    dispose: () => { binders?.dispose(); rack.dispose(); dispose() },
-    update(_, t) {
-      if (!binders) return
-      const turn = Math.floor(t / 2.4)
-      set((turn * 13) % place.length, Math.sin(clamp01(((t / 2.4) % 1) * 1.15) * Math.PI) * 0.7)
-      binders.instanceMatrix.needsUpdate = true
-    },
   }
 }
 

@@ -6,17 +6,23 @@ import {
   Shape, ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader, TorusGeometry, TubeGeometry, Vector2, Vector3,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { diploma, medal } from './award-models'
 import { soc } from './console-model'
-import { pipeline, rack, radar } from './devops-models'
+import { desk } from './desk-model'
+import { rack, radar } from './devops-models'
 import { clamp01, COLORS, enamel, matte, metal, print, sheet, slab, tracker, workshop, type Model } from './kit'
 import { feedback } from './feedback-model'
+import { drawer } from './file-drawer'
+import { firewall } from './firewall-model'
 import { distros, languages, logo } from './logo-models'
 import type { LogoName } from './logo-paths'
 import { marketplace } from './marketplace-model'
+import { phishing } from './phishing-model'
 import { gauge, phones } from './project-models'
-import { bug, bus, chemistry, hacker, shelf, terminal } from './scan-models'
+import { bug, bus, chemistry, hacker, terminal } from './scan-models'
 import { textbooks } from './textbook-models'
-import { cipher, hook, key, shield } from './security-models'
+import { cipher, key, shield } from './security-models'
+import { bag } from './work-bag'
 
 const profile = (points: [number, number][]) => points.map(([x, y]) => new Vector2(x, y))
 
@@ -215,8 +221,9 @@ export function envelope(): Model {
 }
 
 const BUILDERS = {
-  bug, bus, chemistry, cipher, database, distros, envelope, feedback, gauge, hacker, hook, key, languages, marketplace,
-  phones, pipeline, rack, radar, shelf, shield, soc, terminal, trophy, textbooks,
+  bag, bug, bus, chemistry, cipher, database, desk, diploma, distros, drawer, envelope, feedback, firewall, gauge, hacker, key, languages, marketplace,
+  medal1: () => medal(1), medal2: () => medal(2), medal3: () => medal(3),
+  phishing, phones, rack, radar, shield, soc, terminal, trophy, textbooks,
 }
 export type ModelType = keyof typeof BUILDERS | `logo-${LogoName}`
 

@@ -125,11 +125,11 @@ export function createBackdrop(canvas: HTMLCanvasElement) {
   const tokenGroup = new Group()
   scene.add(tokenGroup)
   const palette = ['#4d8dff', '#93a7cc', '#f2b25c', '#eaf1ff']
-  for (let i = 0; i < (isNarrow ? 16 : 30); i++) {
+  for (let i = 0; i < (isNarrow ? 0 : 22); i++) {
     const s = tokenSprite(TOKENS[i % TOKENS.length], palette[i % palette.length])
     track(s.material)
     track(s.material.map!)
-    s.position.set((i % 2 ? 1 : -1) * (12 + Math.abs(Math.sin(i * 12.9898)) * 22), Math.cos(i * 78.233) * 0.5 * 30, -70 + ((i * 37) % 80))
+    s.position.set((i % 2 ? 1 : -1) * (24 + Math.abs(Math.sin(i * 12.9898)) * 22), Math.cos(i * 78.233) * 0.5 * 30, -70 + ((i * 37) % 80))
     tokens.push(s)
     tokenGroup.add(s)
   }
@@ -195,8 +195,8 @@ export function createBackdrop(canvas: HTMLCanvasElement) {
     for (const s of tokens) {
       s.position.z += dt * (4 + boost)
       if (s.position.z > camera.position.z - 2) s.position.z -= 80
-      // Tokens fade near the lens so they never sit over the text.
-      s.material.opacity = Math.min(0.3, Math.max(0, (camera.position.z - s.position.z - 6) / 18))
+      // Faint, and kept to the margins, so they never compete with the text.
+      s.material.opacity = Math.min(0.16, Math.max(0, (camera.position.z - s.position.z - 6) / 18))
     }
     renderer.render(scene, camera)
   }

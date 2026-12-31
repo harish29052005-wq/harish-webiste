@@ -1,4 +1,15 @@
 {
+ "Jump to a project": "किसी प्रोजेक्ट पर जाएँ",
+ "The security skills I’m building": "सुरक्षा के वे कौशल जो मैं सीख रहा हूँ",
+ "Cyber security is the field that draws me most. These are the parts I’m working on.": "साइबर सुरक्षा वह क्षेत्र है जो मुझे सबसे ज़्यादा आकर्षित करता है। मैं इसके इन हिस्सों पर काम कर रहा हूँ।",
+ "Cyber security": "साइबर सुरक्षा",
+ "Guarding networks, systems and data against attack.": "नेटवर्क, सिस्टम और डेटा को हमलों से बचाना।",
+ "Phishing": "फ़िशिंग",
+ "How fake logins steal real passwords, and how to stop them.": "नकली लॉगिन असली पासवर्ड कैसे चुराते हैं, और उन्हें कैसे रोकें।",
+ "Encryption": "एन्क्रिप्शन",
+ "How data stays unreadable to everyone but its owner.": "डेटा अपने मालिक के अलावा सबके लिए अपठनीय कैसे रहता है।",
+ "Bug hunting": "बग हंटिंग",
+ "Finding the weak spot in a system before someone else does.": "किसी और से पहले सिस्टम की कमज़ोरी ढूँढना।",
  "Home": "होम",
  "About": "परिचय",
  "Experience": "अनुभव",
@@ -18,7 +29,6 @@
  "Systems, security and craft": "सिस्टम, सुरक्षा और हुनर",
  "Pick a group to see the tools I use for it.": "मैं कौन-से टूल इस्तेमाल करता हूँ, यह देखने के लिए एक समूह चुनें।",
  "tools": "टूल",
- "Drag to spin. Tap a tool to see its group.": "घुमाने के लिए खींचें। किसी टूल का समूह देखने के लिए उस पर टैप करें।",
  "All repositories": "सभी रिपॉज़िटरी",
  "Open project": "प्रोजेक्ट खोलें",
  "School": "स्कूल",
@@ -123,7 +133,5 @@
  "Local NLP Pipeline — 80 reviews/sec": "स्थानीय NLP पाइपलाइन — 80 समीक्षाएँ/सेकंड",
  "High-speed local sentiment analysis pipeline processing 80+ customer reviews per second using lightweight Transformer models.": "तेज़ स्थानीय सेंटिमेंट एनालिसिस पाइपलाइन, जो हल्के Transformer मॉडल से प्रति सेकंड 80+ ग्राहक समीक्षाएँ प्रोसेस करती है।",
  "2nd Rank": "दूसरा स्थान",
- "3rd Rank": "तीसरा स्थान",
- "VYUHATECH National Level Hackathon 2024": "VYUHATECH राष्ट्रीय स्तर हैकाथॉन 2024",
- "Participant": "प्रतिभागी"
+ "3rd Rank": "तीसरा स्थान"
 }

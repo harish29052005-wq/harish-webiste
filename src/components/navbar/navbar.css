@@ -194,7 +194,7 @@
     z-index: -1;
     border: 1px solid var(--border);
     border-radius: 999px;
-    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
     backdrop-filter: blur(16px) saturate(160%);
     -webkit-backdrop-filter: blur(16px) saturate(160%);
     box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8);
@@ -203,12 +203,27 @@
   .navbar__name { display: none; }
   .navbar__icon { display: block; }
   .navbar__link { gap: 0.4rem; }
-  .navbar__link--active { background: var(--text-h); color: var(--navy); }
+  .navbar__link { position: relative; }
+  .navbar__link--active, .navbar__link--active:hover { background: none; color: var(--navy); }
+
+  .navbar__links::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: var(--pill-width, 0);
+    height: 40px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #fff, #d6e2fb);
+    transform: translate(var(--pill-x, 0), -50%);
+    transition: transform 0.7s var(--ease-out), width 0.7s var(--ease-out);
+  }
 
   .navbar__toggle { display: none; }
 
   .navbar__links {
-    position: static;
+    position: relative;
+    inset: auto;
     flex-direction: row;
     gap: 0.25rem;
     padding: 0;
@@ -235,4 +250,19 @@
 
 @media (prefers-reduced-motion: reduce) {
   .navbar, .navbar * { transition: none !important; }
+}
+
+/* How far down the page the reader is: a thin line along the top of the window. */
+@supports (animation-timeline: scroll()) {
+  .navbar::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, var(--signal), var(--amber));
+    transform-origin: 0 50%;
+    animation: read linear both;
+    animation-timeline: scroll();
+  }
+  @keyframes read { from { transform: scaleX(0); } }
 }

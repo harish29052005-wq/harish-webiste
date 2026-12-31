@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useI18n } from '@/i18n/i18n'
 import { isLangCode, LANGUAGES } from '@/i18n/languages'
 import { setScrollLocked } from '@/lib/motion'
@@ -33,6 +33,24 @@ export function Navbar({ name, avatar }: { name: string; avatar?: string | null 
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [activeId, setActiveId] = useState<string>(NAV_LINKS[0].id)
+
+  const links = useRef<HTMLUListElement>(null)
+
+  // One highlight slides from link to link (computers only; the phone menu marks its link in place).
+  useLayoutEffect(() => {
+    const list = links.current
+    if (!list) return
+    const place = () => {
+      const link = list.querySelector<HTMLElement>('.navbar__link--active')
+      if (!link) return
+      list.style.setProperty('--pill-x', `${link.offsetLeft}px`)
+      list.style.setProperty('--pill-width', `${link.offsetWidth}px`)
+    }
+    place()
+    const observer = new ResizeObserver(place) // fonts arriving, window resizing
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [activeId, lang])
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > SCROLL_THRESHOLD)
@@ -83,7 +101,7 @@ export function Navbar({ name, avatar }: { name: string; avatar?: string | null 
           <span className="navbar__name">{name}</span>
         </a>
 
-        <ul className={`navbar__links ${isMenuOpen ? 'navbar__links--open' : ''}`}>
+        <ul ref={links} className={`navbar__links ${isMenuOpen ? 'navbar__links--open' : ''}`}>
           {NAV_LINKS.map(({ id, label }) => (
             <li key={id}>
               <a

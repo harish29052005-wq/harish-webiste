@@ -25,6 +25,22 @@
   text-shadow: 0 0.05em 0.5em rgba(2, 6, 15, 0.7);
 }
 
+.hero__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.1rem;
+  padding: 0.45rem 1rem 0.45rem 0.85rem;
+  border: 1px solid rgba(94, 240, 143, 0.3);
+  border-radius: 999px;
+  background: rgba(8, 24, 36, 0.6);
+  color: var(--text-strong);
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.hero__open::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(94, 240, 143, 0.18); }
+
 .hero__line { display: block; }
 .hero__word { display: inline-block; white-space: nowrap; transform-style: preserve-3d; }
 .hero__letter { display: inline-block; transform-style: preserve-3d; }

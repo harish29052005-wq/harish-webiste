@@ -27,20 +27,5 @@
 /* Content sits between the backdrop world and the front layer of models. */
 main { position: relative; z-index: 1; }
 
-/* Between sections: a row of three models, the middle one leading. */
-.model-row {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  align-items: center;
-  justify-items: center;
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: clamp(1rem, 3vw, 2.5rem) var(--gutter);
-}
-
-.model-row .model-anchor { width: min(88%, 220px); }
-.model-row .model-anchor:nth-child(2):not(:last-child) { width: min(112%, 320px); }
-
 /* Carousels fill whatever width they get. */
 .model-wide { width: min(100% - 2 * var(--gutter), 1080px); height: clamp(230px, 30vw, 400px); aspect-ratio: auto; margin: 0 auto; }

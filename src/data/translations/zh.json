@@ -1,4 +1,15 @@
 {
+ "Jump to a project": "跳转到项目",
+ "The security skills I’m building": "我正在培养的安全技能",
+ "Cyber security is the field that draws me most. These are the parts I’m working on.": "网络安全是最吸引我的领域。以下是我正在钻研的方向。",
+ "Cyber security": "网络安全",
+ "Guarding networks, systems and data against attack.": "保护网络、系统和数据免受攻击。",
+ "Phishing": "网络钓鱼",
+ "How fake logins steal real passwords, and how to stop them.": "虚假登录页面如何窃取真实密码，以及如何阻止它们。",
+ "Encryption": "加密",
+ "How data stays unreadable to everyone but its owner.": "数据如何做到只有主人才能读懂。",
+ "Bug hunting": "漏洞挖掘",
+ "Finding the weak spot in a system before someone else does.": "抢在别人之前找到系统的弱点。",
  "Home": "首页",
  "About": "关于",
  "Experience": "经历",
@@ -18,7 +29,6 @@
  "Systems, security and craft": "系统、安全与匠心",
  "Pick a group to see the tools I use for it.": "选择一个分组，查看我使用的工具。",
  "tools": "个工具",
- "Drag to spin. Tap a tool to see its group.": "拖动旋转，点按工具查看其分组。",
  "All repositories": "全部代码仓库",
  "Open project": "打开项目",
  "School": "中学",
@@ -123,7 +133,5 @@
  "Local NLP Pipeline — 80 reviews/sec": "本地 NLP 流水线 — 每秒 80 条评论",
  "High-speed local sentiment analysis pipeline processing 80+ customer reviews per second using lightweight Transformer models.": "高速本地情感分析流水线，使用轻量级 Transformer 模型每秒处理 80 多条客户评论。",
  "2nd Rank": "第二名",
- "3rd Rank": "第三名",
- "VYUHATECH National Level Hackathon 2024": "VYUHATECH 全国黑客松 2024",
- "Participant": "参赛者"
+ "3rd Rank": "第三名"
 }

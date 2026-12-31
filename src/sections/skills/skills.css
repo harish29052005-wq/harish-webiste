@@ -11,7 +11,6 @@
 
 /* A sphere of tools around the portrait, in real 3D space so near tiles cover far ones. */
 .skills__hub { width: min(100%, 600px); margin-inline: auto; }
-.skills__hint { margin-top: 0.5rem; text-align: center; font-size: var(--step--1); }
 
 .sphere {
   position: relative;
@@ -30,7 +29,7 @@
   inset: 10%;
   border: 1px dashed rgba(77, 141, 255, 0.35);
   border-radius: 50%;
-  transform: rotateX(78deg);
+  transform: rotateX(58deg);
   pointer-events: none;
 }
 
@@ -40,17 +39,30 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 27%;
+  width: 35%;
   aspect-ratio: 1;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--surface);
+  background: radial-gradient(circle at 50% 35%, #24509e, #0a1634 72%);
   transform: translate(-50%, -50%);
   box-shadow: 0 0 0 2px var(--amber), 0 0 0 10px rgba(242, 178, 92, 0.12), 0 0 70px rgba(77, 141, 255, 0.55);
   cursor: pointer;
 }
 
+/* As wide as the ring and a third taller: the head rises out of it, the chest stays inside its lower rim. */
+.sphere__portrait {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 134%;
+  border-radius: 0 0 50% 50% / 0 0 37.3% 37.3%;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.sphere__portrait[data-ready='true'] { opacity: 1; }
 .sphere__core img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 
 .sphere__tile {
@@ -90,9 +102,6 @@
 
 .skills__card {
   padding: clamp(1.25rem, 3vw, 1.75rem);
-  border: 1px solid rgba(77, 141, 255, 0.3);
-  border-radius: 24px;
-  background: linear-gradient(160deg, rgba(77, 141, 255, 0.14), rgba(11, 24, 51, 0.6));
   transform-style: preserve-3d;
 }
 

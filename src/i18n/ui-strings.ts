@@ -13,7 +13,7 @@ export const UI = {
   viewResume: 'View resume',
 
   expertiseTitle: 'Systems, security and craft', expertiseLede: 'Pick a group to see the tools I use for it.',
-  tools: 'tools', spinHint: 'Drag to spin. Tap a tool to see its group.',
+  tools: 'tools',
   allRepos: 'All repositories', openProject: 'Open project',
 
   school: 'School', college: 'College', degree: 'Degree',
@@ -36,6 +36,18 @@ export const UI = {
   award: 'Award', certification: 'Certification', hackathon: 'Hackathon',
   competition: 'Competition', publication: 'Publication', scholarship: 'Scholarship', openSource: 'Open source',
   milestone: 'Milestone', viewCredential: 'View credential',
+
+  jumpToProject: 'Jump to a project',
+  focusTitle: 'The security skills I’m building',
+  focusLede: 'Cyber security is the field that draws me most. These are the parts I’m working on.',
+  cyberSecurity: 'Cyber security',
+  cyberSecurityText: 'Guarding networks, systems and data against attack.',
+  phishing: 'Phishing',
+  phishingText: 'How fake logins steal real passwords, and how to stop them.',
+  encryption: 'Encryption',
+  encryptionText: 'How data stays unreadable to everyone but its owner.',
+  bugHunting: 'Bug hunting',
+  bugHuntingText: 'Finding the weak spot in a system before someone else does.',
 
   educationTitle: 'From school to engineering', ongoing: '(in progress)',
 

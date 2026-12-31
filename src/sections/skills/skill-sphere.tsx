@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap, prefersReducedMotion, runWhileVisible, ScrollTrigger } from '@/lib/motion'
 import type { Skill } from '@/lib/types'
+import { Portrait } from './portrait'
 
 export interface SphereSkill extends Skill { group: number }
 
@@ -142,7 +143,7 @@ export function SkillSphere({ skills, active, avatar, onSelect }: {
         <span className="sphere__ring" />
         <span className="sphere__ring sphere__ring--tilted" />
         <button type="button" className="sphere__core" tabIndex={-1} onClick={() => onSelect(0)}>
-          {avatar && <img src={avatar} alt="" draggable={false} />}
+          <Portrait photo={avatar} />
         </button>
         {skills.map((s) => <Tile key={s.slug} skill={s} onSelect={onSelect} />)}
       </div>

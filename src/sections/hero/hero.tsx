@@ -57,7 +57,7 @@ export function Hero({ data }: { data: Portfolio }) {
   return (
     <section id="home" ref={root} className="hero" aria-labelledby="hero-title">
       <div className="hero__content">
-        <p className="path hero__reveal">$ whoami</p>
+        {profile.isOpenToWork && <p className="hero__open hero__reveal">{t('contactOpen')}</p>}
         <h1 id="hero-title" className="hero__title">
           <span className="visually-hidden">{`${t('heroGreeting')} ${firstName}. ${profile.headline ?? ''}`}</span>
           {line(`${t('heroGreeting')} ${firstName}.`, 'hero__line--greeting')}

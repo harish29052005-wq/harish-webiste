@@ -1,44 +1,33 @@
-.wins__head { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; }
-.wins__model { flex: none; width: clamp(110px, 16vw, 220px); }
+.achievements__head { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; }
+.achievements__trophy { flex: none; width: clamp(110px, 18vw, 250px); }
+.achievements__title { margin-top: clamp(2rem, 5vw, 3.5rem); font-size: var(--step-1); color: var(--text-soft); font-weight: 500; }
+.achievements__link { display: inline-block; margin-top: 0.4rem; color: var(--signal); font-weight: 600; font-size: 0.9rem; }
 
-.wins__group { margin-top: clamp(2.5rem, 6vw, 4.5rem); }
-.wins__title { font-size: var(--step-1); color: var(--text-soft); font-weight: 500; }
+/* Awards hang side by side, the object first and its story underneath. */
+.awards { display: grid; gap: 1.25rem; margin: 1.25rem 0 0; padding: 0; list-style: none; perspective: 1400px; }
+.award { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: 1rem; padding: 1.1rem; }
+.award__model { width: 100%; aspect-ratio: 4 / 5; }
+.award__text { min-width: 0; overflow-wrap: anywhere; }
+.award__rank { color: var(--amber); font: 700 var(--step-1) / 1.1 var(--display); letter-spacing: -0.03em; }
+.award__name { margin: 0.6rem 0 0; color: var(--text-strong); font: 600 1.1rem / 1.35 var(--sans); }
+.award__issuer { margin-top: 0.35rem; font-size: 0.95rem; }
+.award__issuer time { display: block; color: var(--text-strong); font-variant-numeric: tabular-nums; }
 
-.wins { margin: 1rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.win { perspective: 900px; }
+.achievements__learned { display: grid; gap: 1.25rem; align-items: center; margin-top: clamp(1rem, 3vw, 2.5rem); }
+.achievements__diploma { width: min(62%, 300px); margin: 1rem auto 0; }
 
-.win__row {
-  display: grid;
-  grid-template-columns: 11rem minmax(0, 1fr) 9rem 4rem;
-  align-items: center;
-  gap: 0.25rem 1.5rem;
-  min-height: 6rem;
-  padding: 1.1rem 1rem;
-  border-bottom: 1px solid var(--line);
-  transform-origin: 50% 50% -40px;
-  transition: background 0.35s, translate 0.5s var(--ease-out);
-}
+.certificates { position: relative; display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; perspective: 1200px; }
+.certificate { display: grid; align-content: start; gap: 0.5rem; padding: 1.35rem; border-radius: 20px; }
+.certificate svg { width: 30px; height: 30px; fill: none; stroke: var(--amber); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.certificate__name { margin: 0; color: var(--text-strong); font: 600 1.05rem / 1.35 var(--sans); }
+.certificate__year { font-size: 0.92rem; font-variant-numeric: tabular-nums; }
 
-/* `translate`, not `transform`, so hovering never fights the scroll animation. */
-.win__row:hover { background: linear-gradient(90deg, rgba(77, 141, 255, 0.16), transparent); translate: 14px 0; }
-.win__row--ranked:hover { background: linear-gradient(90deg, var(--amber-soft), transparent); }
+@media (min-width: 560px) { .certificates { grid-template-columns: 1fr 1fr; } }
 
-.win__mark { color: var(--signal); font: 700 1.25rem / 1.1 var(--display); letter-spacing: -0.03em; }
-.win__row--ranked .win__mark { color: var(--amber); }
-.win__mark svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-
-.win__name { margin: 0; color: var(--text-strong); font: 600 var(--step-1) / 1.25 var(--display); letter-spacing: -0.025em; }
-.win__issuer { margin-top: 0.3rem; }
-.win__link { display: inline-block; margin-top: 0.3rem; color: var(--signal); font-weight: 600; font-size: 0.9rem; }
-.win__kind { font-size: var(--step--1); }
-.win__year { color: var(--text-strong); font: 500 1rem / 1 var(--mono); text-align: right; }
-
-@media (max-width: 799px) {
-  .win__row { grid-template-columns: minmax(0, 1fr) auto; padding-inline: 0; }
-  .win__mark { font-size: 1.05rem; }
-  .win__mark svg { width: 26px; height: 26px; }
-  .win__year { grid-area: 1 / 2; }
-  .win__text { grid-column: 1 / -1; }
-  .win__name { font-size: 1.1rem; }
-  .win__kind { display: none; }
+@media (min-width: 900px) {
+  .awards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .award { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1.5rem; padding: 1.5rem 1.75rem; }
+  .award__model { aspect-ratio: 1; }
+  .achievements__learned { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 3rem; }
+  .achievements__diploma { width: min(100%, 360px); }
 }

@@ -63,7 +63,7 @@ export function Education({ data }: { data: Portfolio }) {
                 <span className="journey__fill" />
                 <span className="journey__year">{stop.end_year}</span>
               </div>
-              <article className="journey__card">
+              <article className="journey__card panel">
                 <p className="journey__meta">
                   <span>{t(stage(i, stops.length))}</span>
                   <span>{stop.start_year ? `${stop.start_year} – ${stop.end_year}` : stop.end_year}{stop.is_ongoing ? ` ${t('ongoing')}` : ''}</span>

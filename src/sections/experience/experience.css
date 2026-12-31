@@ -13,24 +13,17 @@
 }
 
 .job {
-  position: relative;
   display: grid;
   gap: 1.75rem;
   padding: clamp(1.5rem, 4vw, 3rem);
-  border: 1px solid var(--line);
-  border-radius: 28px;
-  background:
-    radial-gradient(120% 80% at 100% 0%, rgba(77, 141, 255, 0.14), transparent 60%),
-    linear-gradient(160deg, rgba(11, 24, 51, 0.9), rgba(2, 6, 15, 0.9));
   transform-style: preserve-3d;
-  overflow: hidden;
 }
 
 /* A thin signal line running along the top edge of the panel. */
 .job::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto;
+  inset: -1px 28px auto;
   height: 2px;
   background: linear-gradient(90deg, transparent, var(--signal), var(--amber), transparent);
 }
@@ -44,6 +37,7 @@
 .job__meta { display: grid; gap: 0.35rem; align-content: start; }
 .job__role { color: var(--text-strong); font: 600 var(--step-1) / 1.3 var(--sans); }
 .job__type, .job__location { font-size: var(--step--1); }
+.job__model { width: min(100%, 340px); justify-self: center; }
 .job__summary { max-width: 62ch; color: var(--text-strong); }
 
 .job__highlights {
@@ -76,7 +70,9 @@
 
 @media (min-width: 900px) {
   .experience__layout { grid-template-columns: 1fr auto; }
-  .job { grid-template-columns: 15rem 1fr; gap: 2rem 3rem; }
+  .job { grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 0.95fr); gap: 2rem 2.5rem; }
+  .job__model { grid-area: 2 / 3; width: 100%; align-self: center; }
+  .job__body { grid-area: 2 / 2; }
   .job__head { grid-column: 1 / -1; grid-template-columns: 1fr auto; align-items: baseline; }
 }
 

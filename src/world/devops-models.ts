@@ -1,9 +1,9 @@
 // DevOps models: the machines behind shipping software.
 import {
-  AdditiveBlending, BoxGeometry, BufferAttribute, CircleGeometry, Color, Curve, CylinderGeometry, DoubleSide, InstancedMesh, LatheGeometry,
-  Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3, type Object3D,
+  AdditiveBlending, BoxGeometry, BufferAttribute, CircleGeometry, Color, CylinderGeometry, DoubleSide, InstancedMesh, LatheGeometry,
+  Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, Vector2,
 } from 'three'
-import { COLORS, glass, glow, matte, metal, MONO, print, seeded, workshop, type Model } from './kit'
+import { COLORS, glass, matte, metal, MONO, print, seeded, workshop, type Model } from './kit'
 
 // ------------------------------------------------------------------ server rack with live status lights
 export function rack(seed = 1): Model {
@@ -55,72 +55,6 @@ export function rack(seed = 1): Model {
       next = t + 0.16
       for (let i = 0; i < UNITS * LEDS; i++) if (rand() < 0.35) leds.setColorAt(i, palette[Math.floor(rand() * palette.length)])
       if (leds.instanceColor) leds.instanceColor.needsUpdate = true
-    },
-  }
-}
-
-// ------------------------------------------------------------------ DevOps loop: plan, build, test, deploy, monitor, repeat
-class InfinityCurve extends Curve<Vector3> {
-  getPoint(u: number, target = new Vector3()) {
-    const a = u * Math.PI * 2
-    const d = 1 + Math.sin(a) ** 2
-    return target.set((Math.cos(a) / d) * 0.98, ((Math.sin(a) * Math.cos(a)) / d) * 1.25, Math.sin(a) * 0.14)
-  }
-}
-
-const FORWARD = new Vector3(0, 0, 1)
-
-export function pipeline(): Model {
-  const { group, add, sub, dispose } = workshop()
-  const curve = new InfinityCurve()
-  const tube = new TubeGeometry(curve, 260, 0.062, 28, true)
-  // Anodised metal: blue on the development side of the loop, amber on the operations side.
-  const position = tube.attributes.position as BufferAttribute
-  const colors = new Float32Array(position.count * 3)
-  const dev = new Color(0x2f6fe8), ops = new Color(0xe59a35), mix = new Color()
-  for (let i = 0; i < position.count; i++) mix.lerpColors(dev, ops, Math.min(1, Math.max(0, position.getX(i) * 2.2 + 0.5))).toArray(colors, i * 3)
-  tube.setAttribute('color', new BufferAttribute(colors, 3))
-  add(tube, metal(0xffffff, 0.26, { vertexColors: true }))
-
-  const ahead = new Vector3()
-  const ride = (part: Object3D, u: number) => {
-    curve.getPoint(u, part.position)
-    curve.getPoint((u + 0.004) % 1, ahead).sub(part.position).normalize()
-    part.quaternion.setFromUnitVectors(FORWARD, ahead)
-  }
-  // Eight stages, each a machined coupling with a status ring.
-  const STAGES = 8
-  const steel = metal(0xdfe4ec, 0.2)
-  const section = [[0.06, -0.075], [0.092, -0.075], [0.098, -0.068], [0.098, -0.026], [0.088, -0.018], [0.088, 0.018], [0.098, 0.026], [0.098, 0.068], [0.092, 0.075], [0.06, 0.075]].map(([x, y]) => new Vector2(x, y))
-  const coupling = new LatheGeometry(section, 56).rotateX(Math.PI / 2)
-  const lamp = new TorusGeometry(0.089, 0.009, 12, 56)
-  const stages = Array.from({ length: STAGES }, (_, i) => {
-    const joint = sub()
-    ride(joint, (i + 0.5) / STAGES)
-    add(coupling, steel, [0, 0, 0], joint)
-    const light = glow(COLORS.green, 0.1)
-    add(lamp, light, [0, 0, 0], joint)
-    return light
-  })
-  // Releases travel the pipe as rings of light.
-  const pulse = new TorusGeometry(0.064, 0.007, 10, 48)
-  const light = glow(COLORS.ice, 2.4)
-  const releases = Array.from({ length: 5 }, () => {
-    const rider = sub()
-    for (const z of [-0.018, 0, 0.018]) add(pulse, light, [0, 0, z], rider)
-    return rider
-  })
-  return {
-    group,
-    dispose,
-    update(_, t) {
-      const lap = (t * 0.09) % 1
-      releases.forEach((rider, i) => ride(rider, (lap + i / releases.length) % 1))
-      // Each stage lights up as a release passes through it.
-      stages.forEach((lampLight, i) => {
-        const gap = (((lap * releases.length - ((i + 0.5) / STAGES) * releases.length) % 1) + 1) % 1
-        lampLight.emissiveIntensity = 0.08 + Math.max(0, 1 - gap * 2.4) * 2.6
-      })
     },
   }
 }

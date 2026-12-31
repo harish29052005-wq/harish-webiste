@@ -5,6 +5,7 @@ import { emailLink } from '@/lib/email-link'
 import { gsap, prefersReducedMotion } from '@/lib/motion'
 import type { Portfolio } from '@/lib/types'
 import { ModelAnchor } from '@/world/world-canvas'
+import { LinkIcon } from './link-icon'
 import './contact.css'
 
 const YEAR = new Date().getFullYear()
@@ -47,7 +48,7 @@ export function Contact({ data }: { data: Portfolio }) {
   return (
     <section id="contact" ref={root} className="contact" aria-labelledby="contact-title">
       <div className="contact__inner">
-        <div className="contact__card">
+        <div className="contact__card panel">
           <div className="contact__body">
             <p className="path">~/contact</p>
             <h2 id="contact-title" className="contact__title">{t('contactTitle')}</h2>
@@ -63,9 +64,17 @@ export function Contact({ data }: { data: Portfolio }) {
 
             <ul className="contact__links">
               {socials.filter((s) => s.platform !== 'email').map((s) => (
-                <li key={s.url}><a href={s.url} target="_blank" rel="noopener">{s.label ?? PLATFORM[s.platform] ?? s.platform}</a></li>
+                <li key={s.url}>
+                  <a className="button" href={s.url} target="_blank" rel="noopener">
+                    <LinkIcon name={s.platform} />{s.label ?? PLATFORM[s.platform] ?? s.platform}
+                  </a>
+                </li>
               ))}
-              {resume?.url && <li><a href={resume.url} target="_blank" rel="noopener">{t('resumePdf')}</a></li>}
+              {resume?.url && (
+                <li>
+                  <a className="button" href={resume.url} target="_blank" rel="noopener"><LinkIcon name="resume" />{t('resumePdf')}</a>
+                </li>
+              )}
             </ul>
           </div>
           <ModelAnchor type="envelope" seed={11} className="contact__model" />
