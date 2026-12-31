@@ -5,13 +5,12 @@ import {
   ExtrudeGeometry, Group, LatheGeometry, Line, LineBasicMaterial, Mesh, MeshStandardMaterial, Points, PointsMaterial, QuadraticBezierCurve3,
   Shape, ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader, TorusGeometry, TubeGeometry, Vector2, Vector3,
 } from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { diploma, medal } from './award-models'
 import { bus } from './bus-model'
 import { soc } from './console-model'
 import { desk } from './desk-model'
 import { rack, radar } from './devops-models'
-import { COLORS, enamel, matte, metal, print, slab, tracker, workshop, type Model } from './kit'
+import { COLORS, enamel, matte, metal, print, slab, tracker, workshop, type Model, roundedBox } from './kit'
 import { envelope } from './envelope-model'
 import { feedback } from './feedback-model'
 import { drawer } from './file-drawer'
@@ -113,8 +112,8 @@ export function trophy(): Model {
       }
     })),
   })
-  add(new RoundedBoxGeometry(0.64, 0.12, 0.64, 5, 0.02), marble, [0, -0.45, 0])
-  add(new RoundedBoxGeometry(0.76, 0.24, 0.76, 5, 0.025), marble, [0, -0.63, 0])
+  add(roundedBox(0.64, 0.12, 0.64, 5, 0.02), marble, [0, -0.45, 0])
+  add(roundedBox(0.76, 0.24, 0.76, 5, 0.025), marble, [0, -0.63, 0])
   add(slab(0.4, 0.12, 0.014, 0.012, 0.004), gold, [0, -0.63, 0.385])
   group.position.y = -0.05
   return { group, dispose }

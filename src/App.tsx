@@ -4,6 +4,7 @@ import { Mood } from '@/components/mood/mood'
 import { Navbar } from '@/components/navbar/navbar'
 import { useI18n } from '@/i18n/i18n'
 import { gsap, prefersReducedMotion, ScrollTrigger, startSmoothScroll } from '@/lib/motion'
+import { portfolio } from '@/data/portfolio'
 import type { Portfolio } from '@/lib/types'
 import { usePortfolio } from '@/lib/use-portfolio'
 import { About } from '@/sections/about/about'
@@ -15,17 +16,17 @@ import { Focus } from '@/sections/focus/focus'
 import { Hero } from '@/sections/hero/hero'
 import { Projects } from '@/sections/projects/projects'
 import { Skills } from '@/sections/skills/skills'
-import { fetchWorld } from '@/world/fetch-world'
+import { fetchFirstScreen, fetchWorld } from '@/world/fetch-world'
 import { Backdrop, ModelAnchor, WorldCanvas } from '@/world/world-canvas'
 
-/** The opening holds the finished name this much longer, at most, while the 3D models are made. */
-const MAKING_LIMIT_MS = 2200
+/** The opening waits for the first screen and the first 3D models, but lets the reader in by this time after the page was asked for. */
+const OPEN_BY_MS = 8000
 
 function App() {
   const { lang } = useI18n()
   const page = usePortfolio()
   const scrollBeforeSwitch = useRef(0)
-  // The opening plays once per visit. The 3D layers start behind the finished name, and the page mounts
+  // The opening plays once per visit. The 3D layers are made behind it, and the page mounts
   // as the name zooms away, so the hero's entrance follows on.
   const [intro, setIntro] = useState<'writing' | 'written' | 'leaving' | 'over'>(() => (prefersReducedMotion() ? 'over' : 'writing'))
   const isIntroDone = intro === 'leaving' || intro === 'over'
@@ -33,15 +34,21 @@ function App() {
   const onIntroWritten = useCallback(() => setIntro('written'), [])
   const [isMade, setIsMade] = useState(false)
   const onMade = useCallback(() => setIsMade(true), [])
+  const [isFirstScreenIn, setIsFirstScreenIn] = useState(false)
+  const [isLate, setIsLate] = useState(false)
   const onIntroLeave = useCallback(() => setIntro('leaving'), [])
 
   useEffect(() => startSmoothScroll(), [])
-  useEffect(() => { fetchWorld().catch(() => {}) }, [])
+  useEffect(() => {
+    const picture = portfolio.images.hero?.url ?? portfolio.profile.avatar
+    fetchFirstScreen(picture).then(() => setIsFirstScreenIn(true))
+    fetchWorld().catch(() => {})
+  }, [])
   useEffect(() => {
     if (intro !== 'written') return
-    const timer = setTimeout(onMade, MAKING_LIMIT_MS)
+    const timer = setTimeout(() => setIsLate(true), OPEN_BY_MS - performance.now())
     return () => clearTimeout(timer)
-  }, [intro, onMade])
+  }, [intro])
 
   // Pictures wait until the first screen is settled, then all load before the reader reaches them.
   useEffect(() => {
@@ -51,7 +58,7 @@ function App() {
         img.loading = 'eager'
         img.decode().catch(() => {})
       })
-    }, 1500)
+    }, 200)
     return () => clearTimeout(timer)
   }, [page, isPageShown])
 
@@ -113,8 +120,9 @@ function App() {
 
   return (
     <>
-      {intro !== 'over' && <Intro isReady={page !== null && isMade} onWritten={onIntroWritten} onLeave={onIntroLeave} onEnd={() => setIntro('over')} />}
-      {intro !== 'writing' && <><Backdrop /><WorldCanvas onReady={onMade} /></>}
+      {intro !== 'over' && <Intro isReady={page !== null && ((isMade && isFirstScreenIn) || isLate)} onWritten={onIntroWritten} onLeave={onIntroLeave} onEnd={() => setIntro('over')} />}
+      <Backdrop isTurn={isMade || isLate} />
+      <WorldCanvas onReady={onMade} />
       {isPageShown && <Page data={page.data} lang={page.lang} />}
     </>
   )

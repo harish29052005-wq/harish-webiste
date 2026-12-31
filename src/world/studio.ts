@@ -71,17 +71,28 @@ export function countFrame(ms: number) {
   sampled = sampleTime = 0
 }
 
+let finishModels = () => {}
+/** Settles once the page's own models are made: decoration in the distance waits for them. */
+export const modelsMade = new Promise<void>((resolve) => { finishModels = resolve })
+export const reportModelsMade = () => finishModels()
+
 let lastJob: Promise<unknown> = Promise.resolve()
+interface Program { isReady(): boolean; getUniforms(): unknown }
 /**
  * Compiles an object's shaders ahead of its first draw, without holding up the page.
  * One object at a time across both 3D layers: they share a graphics driver, and a draw waits for whatever it is still compiling.
+ * Behind the opening nobody sees a draw wait, so there they go in together (`isTogether`) and use every processor core.
  */
-export function prepare(renderer: WebGLRenderer, object: Object3D, camera: Camera, scene: Scene) {
-  const job = lastJob.then(async () => {
-    await renderer.compileAsync(object, camera, scene)
+export function prepare(renderer: WebGLRenderer, object: Object3D, camera: Camera, scene: Scene, isTogether = false) {
+  const compile = async () => {
+    const materials = [...renderer.compile(object, camera, scene)]
+    const programs = new Set(materials.map((m) => (renderer.properties.get(m) as { currentProgram?: Program }).currentProgram).filter((p) => p !== undefined))
+    // Most models share shaders that are already there, and need no wait at all.
+    while ([...programs].some((program) => !program.isReady())) await new Promise((next) => setTimeout(next, 4))
     // Three.js reads each program's inputs at its first draw; reading them now is instant.
-    renderer.info.programs?.forEach((program) => program.getUniforms())
-  })
-  lastJob = job.catch(() => {})
+    programs.forEach((program) => program.getUniforms())
+  }
+  const job = isTogether ? compile() : lastJob.then(compile)
+  lastJob = Promise.allSettled([lastJob, job])
   return job
 }

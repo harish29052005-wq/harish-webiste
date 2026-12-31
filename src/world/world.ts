@@ -3,17 +3,21 @@
 import { Group, MathUtils, Mesh, PerspectiveCamera, Scene, WebGLRenderer, type Texture } from 'three'
 import { gsap, hasTouchScroll, switchToNativeTouch, watchScroll } from '@/lib/motion'
 import type { Model } from './kit'
+import { MONO, SANS } from './kit'
 import { createModel, PAGE_MODELS, type ModelType } from './models'
-import { countFrame, lightStudio, onSlow, prepare } from './studio'
+import { countFrame, lightStudio, onSlow, prepare, reportModelsMade } from './studio'
 
 const FOV = 35
 const CAMERA_Z = 12
 /** How far past each edge of the screen the in-page canvas reaches, in screens (world.css). */
 const OVERSCAN = 0.3
 /** Models are built between scrolls, but one the reader is about to meet never waits longer than this. */
-const PATIENCE_MS = 2500
-/** Time given to building in one frame. */
-const BUILD_MS = 10
+const PATIENCE_MS = 250
+/** The page opens once this many are made, in reading order: those of the first screens, with the heaviest among them. The rest are ready before anyone gets that far. */
+const OPEN_WITH = 7
+/** Time given to building in one frame: more during the opening, when little is moving. */
+const BUILD_MS = 8
+const OPENING_BUILD_MS = 28
 // This looks good from every side, so it turns all the way round. The rest have a front and only sway.
 const SPINS = new Set<ModelType>(['cipher'])
 // Carousels move their own parts and stay square to the reader.
@@ -83,6 +87,10 @@ export function createWorld(canvas: HTMLCanvasElement, isReduced: boolean) {
   const ahead = [...PAGE_MODELS]
   const stock = new Map<ModelType, Made>()
   let preparing = 0
+  const awaited = new Set(PAGE_MODELS.slice(0, OPEN_WITH))
+  let isOpening = true
+  let settle = () => {}
+  const ready = new Promise<void>((resolve) => { settle = resolve })
   function make(type: ModelType, seed: number): Made {
     const model = createModel(type, seed)
     const pivot = new Group()
@@ -90,9 +98,14 @@ export function createWorld(canvas: HTMLCanvasElement, isReduced: boolean) {
     pivot.visible = false
     scene.add(pivot)
     preparing++
-    const prepared = warmUp(pivot, model)
+    const prepared = warmUp(pivot, model, awaited.has(type))
       .catch((e: unknown) => console.warn(`3D model ${type} not prepared:`, e))
-      .finally(() => { preparing-- })
+      .finally(() => {
+        preparing--
+        if (!awaited.delete(type) || awaited.size > 0) return
+        isOpening = false
+        settle()
+      })
     return { pivot, model, type, prepared }
   }
   function discard(made: Made) {
@@ -111,17 +124,33 @@ export function createWorld(canvas: HTMLCanvasElement, isReduced: boolean) {
     made.prepared.then(() => {
       if (anchors.get(el) !== anchor) return
       anchor.isPrepared = true
+      // Only one the reader is already waiting for grows out of its ring; the rest are simply there.
+      if (!anchor.isVisible) anchor.shown = 1
       anchor.pivot.visible = anchor.isVisible
       el.dataset.state = 'ready'
     })
+  }
+
+  /** Models already made take their places at once: that costs nothing, even in the middle of a scroll. */
+  function placeStock() {
+    if (stock.size === 0) return
+    for (const el of [...queue, ...waiting]) {
+      if (!stock.has(el.dataset.model as ModelType)) continue
+      approach.unobserve(el)
+      waiting.delete(el)
+      if (queue.includes(el)) queue.splice(queue.indexOf(el), 1)
+      place(el)
+    }
   }
 
   // Shaders, textures and shapes all reach the graphics card while the model is still out of sight:
   // one texture per frame, then a first drawing too small to see.
   const uploads: Texture[] = []
   const debuts: { pivot: Group; done: () => void }[] = []
-  async function warmUp(pivot: Group, model: Model) {
+  async function warmUp(pivot: Group, model: Model, isFirst: boolean) {
     await model.ready
+    // The first screens' shaders have the graphics card to themselves.
+    if (!isFirst) await ready
     if (!pivot.parent) return
     const textures = new Set<Texture>()
     pivot.traverse((o) => {
@@ -129,30 +158,34 @@ export function createWorld(canvas: HTMLCanvasElement, isReduced: boolean) {
       for (const material of [o.material].flat()) for (const value of Object.values(material)) if ((value as Texture | null)?.isTexture) textures.add(value as Texture)
     })
     uploads.push(...textures)
-    await prepare(renderer, pivot, camera, scene)
+    await prepare(renderer, pivot, camera, scene, isFirst)
     await new Promise<void>((done) => debuts.push({ pivot, done }))
   }
 
+  // Several models carry writing: it must be drawn in the page's fonts, not in what stands in for them.
+  let hasFonts = false
+  const fonts = [`600 1em ${SANS}`, `600 1em ${MONO}`, '800 1em "Mona Sans Variable"'].map((font) => document.fonts.load(font))
+  Promise.race([Promise.allSettled(fonts), new Promise((late) => setTimeout(late, 3000))]).then(() => { hasFonts = true })
+
   /** Does a little loading work. Returns whether there was any. */
   function work(now: number, isPaused: boolean) {
-    const texture = uploads.shift()
-    if (texture) {
-      renderer.initTexture(texture)
-      return true
-    }
+    if (!hasFonts) return true
+    const budget = isOpening ? OPENING_BUILD_MS : BUILD_MS
     let isBusy = false
     do {
-      const next = queue.shift()
-      if (next) {
+      const texture = uploads.shift()
+      const next = texture ? undefined : queue.shift()
+      if (texture) renderer.initTexture(texture)
+      else if (next) {
         if (next.isConnected) place(next)
       } else {
-        const type = isPaused ? ahead.shift() : undefined
+        const type = ahead.shift()
         if (!type) break
         if (stock.has(type) || [...anchors.values()].some((a) => a.type === type)) continue
         stock.set(type, make(type, 1))
       }
       isBusy = true
-    } while (isPaused && performance.now() - now < BUILD_MS)
+    } while (isPaused && performance.now() - now < budget)
     return isBusy
   }
 
@@ -202,8 +235,7 @@ export function createWorld(canvas: HTMLCanvasElement, isReduced: boolean) {
   let last = performance.now()
   let lastWork = last
   const scroll = watchScroll()
-  let settle = () => {}
-  const ready = new Promise<void>((resolve) => { settle = resolve })
+  let isAllMade = false
 
   let ratio = renderer.getPixelRatio()
   const stopPace = onSlow((slowness) => {
@@ -223,9 +255,13 @@ export function createWorld(canvas: HTMLCanvasElement, isReduced: boolean) {
       lastWork = now
       isLoading = work(now, isPaused)
     }
-    const debut = isPaused || queue.length === 0 ? debuts.shift() : undefined
-    if (!isLoading && !debut && ahead.length + queue.length + preparing === 0) {
-      settle()
+    placeStock()
+    const debut = debuts.splice(0, isOpening ? 6 : 1)
+    if (!isLoading && !debut.length && ahead.length + queue.length + preparing === 0) {
+      if (!isAllMade) {
+        isAllMade = true
+        reportModelsMade()
+      }
       countFrame(gap)
     }
 
@@ -247,11 +283,11 @@ export function createWorld(canvas: HTMLCanvasElement, isReduced: boolean) {
     const worldPerPx = (2 * CAMERA_Z * Math.tan(MathUtils.degToRad(FOV / 2))) / height
     const canvasTop = isInPage ? Math.round(window.scrollY - overscan * height) : 0
     const middle = tall / 2 + (isInPage ? canvasTop - window.scrollY : 0) // of the canvas, on the screen
-    let isDrawing = debut !== undefined
-    if (debut) {
-      debut.pivot.position.set(0, 0, 0)
-      debut.pivot.scale.setScalar(1e-4)
-      debut.pivot.visible = true
+    let isDrawing = debut.length > 0
+    for (const { pivot } of debut) {
+      pivot.position.set(0, 0, 0)
+      pivot.scale.setScalar(1e-4)
+      pivot.visible = true
     }
     for (const [el, a] of anchors) {
       if (!a.pivot.visible || !a.isPrepared) continue
@@ -269,11 +305,11 @@ export function createWorld(canvas: HTMLCanvasElement, isReduced: boolean) {
         -(cy - middle) * worldPerPx + Math.sin(t * 0.9 + a.seed) * size * 0.08,
         0,
       )
-      a.pivot.scale.setScalar(size * (0.35 + 0.65 * enter) * MathUtils.smoothstep(a.shown, 0, 1))
+      a.pivot.scale.setScalar(size * (0.8 + 0.2 * enter) * MathUtils.smoothstep(a.shown, 0, 1))
       if (WIDE.has(a.type)) {
         a.pivot.rotation.set(0.12 + pointerY * 0.08, pointerX * 0.12, 0)
       } else {
-        const turn = (1 - enter) * -2.4
+        const turn = (1 - enter) * -1.2
         const yaw = SPINS.has(a.type) ? t * 0.3 + p * Math.PI * 1.2 : Math.sin(t * 0.5 + a.seed) * 0.35 + (p - 0.5) * 0.8
         a.pivot.rotation.set(
           (isReduced ? 0 : (0.5 - p) * 0.5) + pointerY * 0.12,
@@ -289,16 +325,16 @@ export function createWorld(canvas: HTMLCanvasElement, isReduced: boolean) {
       renderer.render(scene, camera)
     }
     wasDrawing = isDrawing
-    if (debut) {
-      debut.pivot.visible = false
-      debut.done()
+    for (const { pivot, done } of debut) {
+      pivot.visible = false
+      done()
     }
   }
   // On the same clock as the scrolling and after it, so models and page always move in the same frame.
   gsap.ticker.add(frame)
 
   return {
-    /** Settles once every model is made. */
+    /** Settles once the first screens' models are made. */
     ready,
     dispose() {
       gsap.ticker.remove(frame)

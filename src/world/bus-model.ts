@@ -4,8 +4,7 @@ import {
   MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Path, Shape, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3,
   type Object3D,
 } from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { enamel, fuse, glow, matte, metal, print, sheet, slab, workshop, type Model, SANS } from './kit'
+import { enamel, fuse, glow, matte, metal, print, sheet, slab, workshop, type Model, SANS, roundedBox } from './kit'
 
 const SCALE = 0.2
 const HALF_LENGTH = 5, HALF_WIDTH = 1.25, FRONT_RADIUS = 0.5, REAR_RADIUS = 0.42
@@ -286,25 +285,25 @@ export function bus(): Model {
   for (const side of [-1, 1]) {
     const arm = new CatmullRomCurve3([[4.62, 2.62, 1.12], [4.95, 2.66, 1.3], [5.12, 2.5, 1.46], [5.12, 2.3, 1.48]].map(([x, y, z]) => new Vector3(x, y, z * side)))
     part(new TubeGeometry(arm, 24, 0.022, 10), trim)
-    part(new RoundedBoxGeometry(0.12, 0.46, 0.25, 5, 0.05), trim, [5.12, 2.08, side * 1.48])
+    part(roundedBox(0.12, 0.46, 0.25, 5, 0.05), trim, [5.12, 2.08, side * 1.48])
     const face = part(sheet(0.2, 0.4, 0.03), metal(0xffffff, 0.03), [5.055, 2.08, side * 1.48])
     face.rotation.y = -Math.PI / 2
   }
 
   // ---- roof: vents and the air conditioner
-  part(new RoundedBoxGeometry(2.3, 0.26, 1.5, 5, 0.1), enamel(0xe9e7df, { roughness: 0.5 }), [-1.4, 3.13, 0])
+  part(roundedBox(2.3, 0.26, 1.5, 5, 0.1), enamel(0xe9e7df, { roughness: 0.5 }), [-1.4, 3.13, 0])
   for (const x of [-2.1, -1.4, -0.7]) part(new CylinderGeometry(0.24, 0.24, 0.02, 32), trim, [x, 3.265, 0])
-  part(new RoundedBoxGeometry(0.75, 0.08, 0.75, 4, 0.03), enamel(0xe9e7df, { roughness: 0.5 }), [2, 3.08, 0])
+  part(roundedBox(0.75, 0.08, 0.75, 4, 0.03), enamel(0xe9e7df, { roughness: 0.5 }), [2, 3.08, 0])
   for (const side of [-1, 0, 1]) part(new SphereGeometry(0.05, 16, 8), amber, [lean(4.6, 3, side), 2.98, side * 0.7])
 
   // ---- inside: floor, seats, rails and the driver's place
-  part(new RoundedBoxGeometry(9.3, 0.14, 2.2, 2, 0.05), rubber, [-0.1, 0.42, 0])
+  part(roundedBox(9.3, 0.14, 2.2, 2, 0.05), rubber, [-0.1, 0.42, 0])
   const fabric = matte(0x24539c), shellGrey = matte(0x59616d)
   // One set of shapes for every seat and rail.
-  const cushion = new RoundedBoxGeometry(0.46, 0.12, 0.44, 2, 0.05)
-  const back = new RoundedBoxGeometry(0.11, 0.78, 0.44, 2, 0.05).rotateZ(0.14)
-  const panel = new RoundedBoxGeometry(0.03, 0.7, 0.4, 1, 0.015).rotateZ(0.14)
-  const foot = new RoundedBoxGeometry(0.3, 0.5, 0.3, 1, 0.03)
+  const cushion = roundedBox(0.46, 0.12, 0.44, 2, 0.05)
+  const back = roundedBox(0.11, 0.78, 0.44, 2, 0.05).rotateZ(0.14)
+  const panel = roundedBox(0.03, 0.7, 0.4, 1, 0.015).rotateZ(0.14)
+  const foot = roundedBox(0.3, 0.5, 0.3, 1, 0.03)
   const seat = (x: number, z: number) => {
     part(cushion, fabric, [x, 1.0, z])
     part(back, fabric, [x - 0.27, 1.4, z])
@@ -316,7 +315,7 @@ export function bus(): Model {
   const pole = metal(0xf2b233, 0.3)
   for (const x of [-3.6, -2, -0.4, 1.2, 2.8]) for (const z of [-0.24, 0.24]) part(new CylinderGeometry(0.018, 0.018, 2.35, 10), pole, [x, 1.67, z])
   for (const z of [-0.24, 0.24]) part(new CylinderGeometry(0.018, 0.018, 7.2, 10).rotateZ(Math.PI / 2), pole, [-0.6, 2.5, z])
-  part(new RoundedBoxGeometry(0.45, 0.62, 2.1, 3, 0.08), trim, [4.42, 0.95, 0])
+  part(roundedBox(0.45, 0.62, 2.1, 3, 0.08), trim, [4.42, 0.95, 0])
   const steering = part(new TorusGeometry(0.23, 0.018, 10, 36), rubber, [4.1, 1.36, 0.62])
   steering.rotation.set(0, Math.PI / 2, 0)
   steering.rotateX(-0.9)

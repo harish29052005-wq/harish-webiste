@@ -1,9 +1,6 @@
 // Photoreal models: textured meshes in public/models, downloaded when their section comes near.
 import { Box3, Group, Mesh, Vector3, type Material, type Object3D, type Texture } from 'three'
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+import { glbLoader } from './glb-loader'
 
 interface ScanOptions {
   /** Radius of the sphere the model fills. */
@@ -20,7 +17,7 @@ export function scan(file: string, { size = 1, turn = [0, 0, 0], onLoad }: ScanO
   let isDisposed = false
   let root: Object3D | null = null
   /** Resolves once the model stands in `group`: the turned holder, and the model's bounds inside it. */
-  const ready = loader.loadAsync(`/models/${file}.glb`).then(({ scene }) => {
+  const ready = glbLoader.loadAsync(`/models/${file}.glb`).then(({ scene }) => {
     root = scene
     if (isDisposed) return release(scene)
     const box = new Box3().setFromObject(scene)

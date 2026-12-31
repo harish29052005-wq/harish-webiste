@@ -1,8 +1,7 @@
 // Cyber security models: what protects systems, and what attacks them.
 import { CylinderGeometry, ExtrudeGeometry, LatheGeometry, Shape, SphereGeometry, TorusGeometry, Vector2 } from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { clamp01, enamel, metal, MONO, print, seeded, workshop, type Model } from './kit'
+import { clamp01, enamel, metal, MONO, print, seeded, workshop, type Model, roundedBox } from './kit'
 
 const profile = (points: [number, number][]) => points.map(([x, y]) => new Vector2(x, y))
 
@@ -30,7 +29,7 @@ export function cipher(seed = 1): Model {
   const layers = [-1, 0, 1].map((y) => {
     const cubes = []
     for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) {
-      const cube = new RoundedBoxGeometry(0.352, 0.352, 0.352, 4, 0.035)
+      const cube = roundedBox(0.352, 0.352, 0.352, 4, 0.035)
       // Each face shows one character of the engraving.
       const uv = cube.attributes.uv
       const perFace = uv.count / 6

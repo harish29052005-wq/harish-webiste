@@ -1,9 +1,10 @@
 // Shared colours, real-world materials and helpers for the 3D models.
 import {
   AdditiveBlending, CanvasTexture, Color, ExtrudeGeometry, Group, InstancedMesh, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, RepeatWrapping,
-  Shape, ShapeGeometry, SRGBColorSpace, type BufferGeometry, type Material, type MeshPhysicalMaterialParameters,
+  BufferGeometry, Shape, ShapeGeometry, SRGBColorSpace, type Material, type MeshPhysicalMaterialParameters,
   type MeshStandardMaterialParameters, type Object3D,
 } from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 export const COLORS = {
@@ -104,7 +105,20 @@ export function sheet(width: number, height: number, radius: number) {
   return geometry
 }
 /** A thick rounded panel with softened edges, centred on its thickness. */
-export function slab(width: number, height: number, depth: number, radius: number, bevel = 0.012) {
+export const slab = (width: number, height: number, depth: number, radius: number, bevel = 0.012) =>
+  shapeOnce(['slab', width, height, depth, radius, bevel].join(), () => shapeSlab(width, height, depth, radius, bevel))
+/** A box with rounded edges. */
+export const roundedBox = (width: number, height: number, depth: number, segments: number, radius: number) =>
+  shapeOnce(['box', width, height, depth, segments, radius].join(), () => new RoundedBoxGeometry(width, height, depth, segments, radius))
+
+/** Models repeat the same few parts many times: each is shaped once, and copies are handed out. */
+const shapes = new Map<string, BufferGeometry>()
+function shapeOnce(key: string, make: () => BufferGeometry) {
+  let shape = shapes.get(key)
+  if (!shape) shapes.set(key, shape = make())
+  return new BufferGeometry().copy(shape)
+}
+function shapeSlab(width: number, height: number, depth: number, radius: number, bevel: number) {
   const body = Math.max(0.001, depth - bevel * 2)
   return new ExtrudeGeometry(roundedRect(width - bevel * 2, height - bevel * 2, radius), {
     depth: body, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: isSmall ? 2 : 4, curveSegments: isSmall ? 6 : 14,

@@ -1,7 +1,6 @@
 // Harish in 3D: a bust shaped and coloured from the profile photo. The head turns on the neck to look at the pointer.
 import { DirectionalLight, DoubleSide, Float32BufferAttribute, Mesh, MeshStandardMaterial, OrthographicCamera, Scene, SRGBColorSpace, WebGLRenderer } from 'three'
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { glbLoader } from '@/world/glb-loader'
 
 const FILE = '/models/harish.glb'
 /** The photo was taken from the front, so the model is only shown from where the photo is true. */
@@ -12,7 +11,7 @@ const VIEW_HEIGHT = 0.96
 const VIEW_BOTTOM = -0.36
 
 export async function createPortrait(canvas: HTMLCanvasElement) {
-  const { scene: root } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(FILE)
+  const { scene: root } = await glbLoader.loadAsync(FILE)
   root.updateMatrixWorld(true)
   let source: Mesh | undefined
   root.traverse((o) => { if (o instanceof Mesh) source ??= o })

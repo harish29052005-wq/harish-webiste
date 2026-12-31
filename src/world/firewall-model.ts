@@ -2,8 +2,7 @@
 import {
   CanvasTexture, CatmullRomCurve3, Color, CylinderGeometry, InstancedMesh, Matrix4, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, TorusGeometry, TubeGeometry, Vector3,
 } from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { enamel, fuse, glass, glow, matte, metal, MONO, print, seeded, sheet, slab, workshop, type Model } from './kit'
+import { enamel, fuse, glass, glow, matte, metal, MONO, print, seeded, sheet, slab, workshop, type Model, roundedBox } from './kit'
 
 const WIDTH = 1.36, UNIT = 0.35, DEPTH = 0.72
 const FRONT = DEPTH / 2
@@ -57,15 +56,15 @@ export function firewall(): Model {
   const dark = matte(0x06080d, { roughness: 0.5 })
   const accent = enamel(0x1f5fe0)
 
-  for (const y of [-0.62, 0.62]) add(new RoundedBoxGeometry(WIDTH + 0.14, 0.05, DEPTH + 0.04, 4, 0.016), frame, [0, y, 0], pose)
+  for (const y of [-0.62, 0.62]) add(roundedBox(WIDTH + 0.14, 0.05, DEPTH + 0.04, 4, 0.016), frame, [0, y, 0], pose)
   for (const x of [-1, 1]) {
-    for (const z of [-1, 1]) add(new RoundedBoxGeometry(0.06, 1.22, 0.05, 3, 0.012), frame, [x * (WIDTH / 2 + 0.035), 0, z * (FRONT - 0.03)], pose)
+    for (const z of [-1, 1]) add(roundedBox(0.06, 1.22, 0.05, 3, 0.012), frame, [x * (WIDTH / 2 + 0.035), 0, z * (FRONT - 0.03)], pose)
     for (const z of [-0.24, 0.24]) add(new CylinderGeometry(0.05, 0.06, 0.05, 28), dark, [x * 0.56, -0.67, z], pose)
   }
 
   // Three units, screwed to the posts.
   for (const y of [0.4, 0, -0.4]) {
-    add(new RoundedBoxGeometry(WIDTH - 0.04, UNIT, DEPTH - 0.06, 3, 0.012), frame, [0, y, -0.02], pose)
+    add(roundedBox(WIDTH - 0.04, UNIT, DEPTH - 0.06, 3, 0.012), frame, [0, y, -0.02], pose)
     add(slab(WIDTH + 0.12, UNIT, 0.024, 0.014, 0.005), face, [0, y, FRONT], pose)
     for (const x of [-1, 1]) for (const dy of [-0.11, 0.11]) add(new SphereGeometry(0.019, 16, 10).scale(1, 1, 0.5), steel, [x * (WIDTH / 2 + 0.028), y + dy, FRONT + 0.014], pose)
   }
@@ -80,16 +79,16 @@ export function firewall(): Model {
   gloss.opacity = 0.16
   add(sheet(0.715, 0.268, 0.01), gloss, [-0.24, 0.4, front + 0.014], pose)
   add(slab(0.026, 0.27, 0.012, 0.006, 0.003), accent, [0.2, 0.4, front], pose)
-  for (let i = 0; i < 7; i++) add(new RoundedBoxGeometry(0.2, 0.011, 0.006, 1, 0.0025), dark, [0.35, 0.31 + i * 0.03, front], pose)
+  for (let i = 0; i < 7; i++) add(roundedBox(0.2, 0.011, 0.006, 1, 0.0025), dark, [0.35, 0.31 + i * 0.03, front], pose)
   add(new TorusGeometry(0.045, 0.009, 12, 40), steel, [0.55, 0.4, front + 0.004], pose)
   add(new CylinderGeometry(0.035, 0.035, 0.012, 32).rotateX(Math.PI / 2), glow(0x5ef08f, 1.3), [0.55, 0.4, front + 0.002], pose)
 
   // The switch has two rows of ports; the panel below, one. Cables join them.
   const port = (x: number, y: number) => {
-    add(new RoundedBoxGeometry(0.122, 0.106, 0.018, 2, 0.006), steel, [x, y, front], pose)
-    add(new RoundedBoxGeometry(0.09, 0.074, 0.008, 1, 0.003), dark, [x, y, front + 0.0065], pose)
+    add(roundedBox(0.122, 0.106, 0.018, 2, 0.006), steel, [x, y, front], pose)
+    add(roundedBox(0.09, 0.074, 0.008, 1, 0.003), dark, [x, y, front + 0.0065], pose)
   }
-  const boot = track(new RoundedBoxGeometry(0.07, 0.056, 0.085, 3, 0.012))
+  const boot = track(roundedBox(0.07, 0.056, 0.085, 3, 0.012))
   const jackets = new Map([...new Set(CABLES)].map((c) => [c, matte(c, { roughness: 0.55 })]))
   for (let i = 0; i < PORTS; i++) {
     const x = portX(i)

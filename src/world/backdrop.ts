@@ -12,7 +12,7 @@ import { logo } from './logo-models'
 import type { LogoName } from './logo-paths'
 import { database, globe } from './models'
 import { key as accessKey, shield } from './security-models'
-import { lightStudio, onSlow, prepare } from './studio'
+import { lightStudio, modelsMade, onSlow, prepare } from './studio'
 
 const TOKENS = [
   '</>', '{ }', 'sudo', 'git push', '0x7F', 'SHA-256', 'async', 'SELECT *', '#!/bin/bash', 'TLS 1.3', 'nmap -sV',
@@ -151,6 +151,8 @@ export function createBackdrop(canvas: HTMLCanvasElement) {
   const ro = new ResizeObserver(() => buildFleet(document.documentElement.scrollHeight / canvas.clientHeight)) // the canvas ignores a phone's address bar; the window does not
 
   const scroll = watchScroll()
+  let isTurn = false
+  modelsMade.then(() => { isTurn = true })
   // This dim, distant layer never needs more than about 72 pictures a second: on fast screens the rest of
   // the graphics card's time goes to the page. Slow devices draw it less often, and less finely.
   let minGap = 11
@@ -162,7 +164,7 @@ export function createBackdrop(canvas: HTMLCanvasElement) {
   function frame() {
     const now = performance.now()
     if (now - last < minGap) return
-    if (!scroll.isMoving()) orders.shift()?.()
+    if (isTurn && !scroll.isMoving()) orders.shift()?.()
     const dt = Math.min(0.05, (now - last) / 1000)
     last = now
     const t = now / 1000

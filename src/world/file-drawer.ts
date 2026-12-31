@@ -1,7 +1,6 @@
 // Digital Shelf: a steel filing drawer whose files leave for the cloud.
 import { Color, Group, MeshBasicMaterial, PlaneGeometry, Shape, ExtrudeGeometry, SRGBColorSpace, TextureLoader, CylinderGeometry, type Mesh } from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { clamp01, enamel, fuse, matte, metal, print, sheet, slab, workshop, type Model, SANS } from './kit'
+import { clamp01, enamel, fuse, matte, metal, print, sheet, slab, workshop, type Model, SANS, roundedBox } from './kit'
 
 const FOLDERS = ['Photos', 'Notes', 'Code', 'Videos', 'Music', 'Exams', 'Work', 'Backup', 'Travel']
 const MANILA = [0xe3bf7d, 0xdcb56f, 0xe8c88c]
@@ -92,11 +91,11 @@ export function drawer(): Model {
   const inside = matte(0x1a2436, { roughness: 0.6, metalness: 0.4 })
 
   // The cabinet, dark behind the open drawer.
-  add(new RoundedBoxGeometry(W, H, D, 5, 0.022), paint, [0, 0, -D / 2], pose)
+  add(roundedBox(W, H, D, 5, 0.022), paint, [0, 0, -D / 2], pose)
   add(slab(W - 0.07, 0.385, 0.004, 0.01, 0.001), matte(0x05080f), [0, 0.202, 0.001], pose)
 
   const plate = (parent: Group, text: string, y: number, z: number) => {
-    add(new RoundedBoxGeometry(W - 0.05, 0.385, 0.036, 5, 0.014), paint, [0, y, z], parent)
+    add(roundedBox(W - 0.05, 0.385, 0.036, 5, 0.014), paint, [0, y, z], parent)
     // Pull: a bar on two posts.
     const bar = add(new CylinderGeometry(0.015, 0.015, 0.34, 20).rotateZ(Math.PI / 2), steel, [0, y - 0.075, z + 0.07], parent)
     for (const x of [-0.14, 0.14]) add(new CylinderGeometry(0.011, 0.011, 0.06, 14).rotateX(Math.PI / 2), steel, [x, 0, -0.03], bar)
@@ -108,19 +107,19 @@ export function drawer(): Model {
 
   const tray = sub([0, 0.202, 0], pose)
   plate(tray, 'Digital Shelf', 0, PULL)
-  add(new RoundedBoxGeometry(W - 0.1, 0.012, PULL, 2, 0.004), inside, [0, -0.17, PULL / 2], tray)
+  add(roundedBox(W - 0.1, 0.012, PULL, 2, 0.004), inside, [0, -0.17, PULL / 2], tray)
   for (const side of [-1, 1]) {
     const x = side * (W / 2 - 0.055)
-    add(new RoundedBoxGeometry(0.012, 0.25, PULL, 2, 0.005), paint, [x, -0.05, PULL / 2], tray)
+    add(roundedBox(0.012, 0.25, PULL, 2, 0.005), paint, [x, -0.05, PULL / 2], tray)
     // The runner it slides on.
-    add(new RoundedBoxGeometry(0.014, 0.045, PULL, 2, 0.005), steel, [x + side * 0.014, -0.1, PULL / 2 - 0.01], tray)
+    add(roundedBox(0.014, 0.045, PULL, 2, 0.005), steel, [x + side * 0.014, -0.1, PULL / 2 - 0.01], tray)
   }
 
   // Folders, each leaning on the one behind, with papers between them.
   const shapes = [0, 1, 2].map((slot) => track(folderShape(slot)))
   const card = MANILA.map((c) => matte(c))
   const paper = matte(0xf6f3ea)
-  const sheaf = track(new RoundedBoxGeometry(0.72, 0.27, 0.014, 1, 0.002))
+  const sheaf = track(roundedBox(0.72, 0.27, 0.014, 1, 0.002))
   FOLDERS.forEach((name, i) => {
     const folder = sub([0, -0.16, 0.05 + i * 0.052], tray)
     folder.rotation.x = -0.1 + ((i * 7) % 5) * 0.012

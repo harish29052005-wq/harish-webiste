@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { ModelType } from './models'
 import './world.css'
 
-/** The page-wide 3D layer. Reports when every model on the page is made (or can't be). */
+/** The page-wide 3D layer. Reports when the first screens' models are made (or can't be). */
 export function WorldCanvas({ onReady }: { onReady: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
@@ -26,11 +26,11 @@ export function WorldCanvas({ onReady }: { onReady: () => void }) {
   return <div className="world-layer" aria-hidden="true"><canvas ref={canvas} className="world" /></div>
 }
 
-/** The page-wide 3D world behind every section (skipped for reduced motion). */
-export function Backdrop() {
+/** The page-wide 3D world behind every section (skipped for reduced motion). Its turn comes once the page's own models are made. */
+export function Backdrop({ isTurn }: { isTurn: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!isTurn || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let disposed = false
     let world: { dispose(): void } | null = null
     Promise.all([import('./backdrop'), document.fonts.ready]).then(async ([{ createBackdrop }]) => {
@@ -44,7 +44,7 @@ export function Backdrop() {
       disposed = true
       world?.dispose()
     }
-  }, [])
+  }, [isTurn])
   return <canvas ref={canvas} className="backdrop" aria-hidden="true" />
 }
 

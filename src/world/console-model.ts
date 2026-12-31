@@ -1,7 +1,6 @@
 // A security operations desk: a curved screen tracking attacks on a live world map, with keyboard and mouse.
 import { BoxGeometry, CylinderGeometry, InstancedMesh, Matrix4, MeshStandardMaterial, PlaneGeometry, SphereGeometry, type BufferGeometry, type CanvasTexture } from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { clamp01, glass, glow, matte, metal, MONO, print, slab, workshop, type Model } from './kit'
+import { clamp01, glass, glow, matte, metal, MONO, print, slab, workshop, type Model, roundedBox } from './kit'
 
 const W = 1280, H = 560
 const MAP = { x: 24, y: 78, width: 868, height: 434 }
@@ -135,10 +134,10 @@ export function soc(): Model {
   // Keyboard: a slab of keys lit from underneath.
   const keyboard = sub([-0.1, -0.43, 0.38])
   keyboard.rotation.x = 0.1
-  add(new RoundedBoxGeometry(1.02, 0.045, 0.34, 4, 0.016), shell, [0, 0, 0], keyboard)
+  add(roundedBox(1.02, 0.045, 0.34, 4, 0.016), shell, [0, 0, 0], keyboard)
   add(new BoxGeometry(0.98, 0.004, 0.3), glow(0x2f74ff, 1.4), [0, 0.0235, 0], keyboard)
   const COLUMNS = 16, ROWS = 5
-  const keys = new InstancedMesh(track(new RoundedBoxGeometry(0.052, 0.026, 0.05, 2, 0.008)), track(matte(0x10141f, { roughness: 0.55 })), COLUMNS * ROWS)
+  const keys = new InstancedMesh(track(roundedBox(0.052, 0.026, 0.05, 2, 0.008)), track(matte(0x10141f, { roughness: 0.55 })), COLUMNS * ROWS)
   keys.castShadow = keys.receiveShadow = true
   keyboard.add(keys)
   const pressed = new Matrix4()
